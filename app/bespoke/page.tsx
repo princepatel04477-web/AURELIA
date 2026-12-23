@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BespokeProcess } from '@/components/bespoke/BespokeProcess';
+import Film from '@/components/film/Film';
 import BespokeCTA from '@/components/sections/BespokeCTA';
 import { CINEMATIC } from '@/lib/assets';
 import { formatINR, getPieceBySlug } from '@/lib/collections';
@@ -41,8 +42,9 @@ export default async function BespokePage({ searchParams }: BespokePageProps) {
     : undefined;
 
   return (
-    // `after-film` tells the header and letterbox that this page is light.
-    <div id="after-film" className="theme-light relative min-h-dvh">
+    <>
+    {/* `after-film` tells the header and letterbox that this page is light. */}
+    <div id="after-film" className="theme-light relative z-10">
       <div className="frame pb-14 pt-28 text-center">
         <nav aria-label="Breadcrumb">
           <ol className="label flex flex-wrap items-center justify-center gap-3 text-muted">
@@ -85,8 +87,13 @@ export default async function BespokePage({ searchParams }: BespokePageProps) {
       </div>
 
       <BespokeProcess />
+    </div>
 
+    <Film embedded />
+
+    <div className="theme-light relative z-10">
       <BespokeCTA prefill={prefill} />
     </div>
+    </>
   );
 }

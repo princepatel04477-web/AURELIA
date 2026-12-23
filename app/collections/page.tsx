@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Film from '@/components/film/Film';
 import { PieceGrid } from '@/components/collections/PieceGrid';
 import { CINEMATIC } from '@/lib/assets';
 import { COLLECTION_PIECES, formatINR } from '@/lib/collections';
@@ -28,8 +29,9 @@ const LOWEST = Math.min(...COLLECTION_PIECES.map((piece) => piece.priceINR));
 
 export default function CollectionsPage() {
   return (
-    // `after-film` tells the header and letterbox that this page is light.
-    <div id="after-film" className="theme-light relative min-h-dvh">
+    <>
+    {/* `after-film` tells the header and letterbox that this page is light. */}
+    <div id="after-film" className="theme-light relative z-10">
       <div className="frame pb-20 pt-28">
         {/* Breadcrumbs. */}
         <nav aria-label="Breadcrumb" className="mb-10">
@@ -63,7 +65,14 @@ export default function CollectionsPage() {
           <PieceGrid pieces={COLLECTION_PIECES} />
         </div>
 
-        <div className="mt-20 flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+      </div>
+    </div>
+
+    <Film embedded />
+
+    <div className="theme-light relative z-10">
+      <div className="frame py-16">
+        <div className="flex flex-col gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="label text-muted">By appointment · Surat, Gujarat</p>
           <Link
             href="/bespoke"
@@ -77,5 +86,6 @@ export default function CollectionsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

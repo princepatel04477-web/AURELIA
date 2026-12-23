@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -73,18 +74,23 @@ const RAIL: { beat: FilmBeat; numeral: string }[] = [
  * polished, and finally presented. The copy rides on a sticky layer above.
  *
  * No WebGL → the photographic hero and chapters take over, unchanged.
+ *
+ * `embedded` replays the film partway down an inner page: no loading curtain,
+ * the stage wakes only while the film is on screen, and without WebGL it is
+ * simply left out.
  */
-export default function Film() {
+export default function Film({ embedded = false }: { embedded?: boolean }) {
   const webgl = useWebGL2Support();
   const tier = useViewportTier();
   const reducedMotion = useReducedMotion();
   const [crashed, setCrashed] = useState(false);
 
   if (!webgl.ready || !tier.ready) {
-    return <section aria-label="CONCEPTION" className="relative h-dvh bg-bg" />;
+    return embedded ? null : <section aria-label="CONCEPTION" className="relative h-dvh bg-bg" />;
   }
 
   if (!webgl.supported || crashed) {
+    if (embedded) return null;
     return (
       <>
         <Hero />
@@ -98,8 +104,8 @@ export default function Film() {
       <SafeWebGLBoundary fallback={<CrashReporter onCrash={() => setCrashed(true)} />}>
         <FilmCanvas isMobile={tier.isMobile} isLite={tier.isLite} reducedMotion={reducedMotion} />
       </SafeWebGLBoundary>
-      <FilmTrack reducedMotion={reducedMotion} lite={tier.isLite} />
-      <Loader />
+      <FilmTrack reducedMotion={reducedMotion} lite={tier.isLite} embedded={embedded} />
+      {embedded ? null : <Loader />}
     </>
   );
 }
@@ -112,7 +118,9 @@ function CrashReporter({ onCrash }: { onCrash: () => void }) {
   return null;
 }
 
-function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: boolean }) {
+function FilmTrack({ reducedMotion, lite, embedded }: { reducedMotion: boolean; lite: boolean; embedded: boolean }) {
+  const pathname = usePathname();
+  const Title = embedded ? 'h2' : 'h1';
   const track = useRef<HTMLElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const hero = useRef<HTMLDivElement>(null);
@@ -166,8 +174,9 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
       end: 'bottom bottom',
       scrub: reducedMotion ? false : 0.6,
       onUpdate: (self) => paint(self.progress),
-      onLeave: () => film.setActive(false),
-      onEnterBack: () => film.setActive(true),
+      // Mid-page, visibility is watched below instead: the film can be off screen on both sides.
+      onLeave: embedded ? undefined : () => film.setActive(false),
+      onEnterBack: embedded ? undefined : () => film.setActive(true),
     });
 
     paint(trigger.progress);
@@ -179,6 +188,31 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
       film.setActive(true);
     };
   }, [reducedMotion, lite]);
+
+  // Mid-page: wake the stage only while the film is on screen, and re-measure when
+  // the content above it changes height (filters, images).
+  useEffect(() => {
+    const node = track.current;
+    if (!embedded || !node) return undefined;
+
+    film.setActive(false);
+    const seen = new IntersectionObserver(([entry]) => film.setActive(entry.isIntersecting));
+    seen.observe(node);
+
+    let timer = 0;
+    const resized = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    resized.observe(document.body);
+
+    return () => {
+      seen.disconnect();
+      resized.disconnect();
+      window.clearTimeout(timer);
+      film.setActive(true);
+    };
+  }, [embedded]);
 
   // Pointer → camera parallax.
   useEffect(() => {
@@ -227,7 +261,7 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
         {/* I — Title */}
         <div ref={hero} className="pointer-events-none absolute inset-x-0 bottom-0 frame pb-[calc(var(--letterbox)+3.5rem)] opacity-0 will-change-transform">
           <p data-line className="label mb-6 text-gold opacity-0">Concept of Diamond Jewelry · Surat</p>
-          <h1
+          <Title
             aria-label="CONCEPTION"
             className="font-display font-[300] uppercase leading-[0.82] tracking-[0.04em] text-[clamp(3rem,9.4vw,10rem)] [perspective:900px]"
           >
@@ -243,7 +277,7 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
                 {letter}
               </span>
             ))}
-          </h1>
+          </Title>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <p data-line className="max-w-sm font-display text-[clamp(1.25rem,2vw,1.6rem)] italic leading-snug text-ivory/85 opacity-0">
               Made once. Made to be inherited.
@@ -291,10 +325,10 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
             One ring. <em className="text-gold-bright">Made once.</em>
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
-            <a href="#configure" className="label inline-flex min-h-12 items-center border border-gold/60 px-8 text-gold-bright transition-colors duration-700 hover:bg-gold hover:text-bg">
+            <a href={embedded ? '/#configure' : '#configure'} className="label inline-flex min-h-12 items-center border border-gold/60 px-8 text-gold-bright transition-colors duration-700 hover:bg-gold hover:text-bg">
               Make it yours
             </a>
-            <a href="#bespoke" className="label inline-flex min-h-12 items-center text-ivory/80 underline decoration-gold/50 underline-offset-8 transition-colors duration-700 hover:text-gold-bright">
+            <a href={pathname === '/collections' ? '/bespoke' : '#bespoke'} className="label inline-flex min-h-12 items-center text-ivory/80 underline decoration-gold/50 underline-offset-8 transition-colors duration-700 hover:text-gold-bright">
               Book a private viewing
             </a>
           </div>

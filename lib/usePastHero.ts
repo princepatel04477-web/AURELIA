@@ -11,7 +11,11 @@ export function usePastHero(edge: 'header' | 'fold' = 'header'): boolean {
   useEffect(() => {
     const check = () => {
       const node = document.getElementById('after-film');
-      setPast(Boolean(node && node.getBoundingClientRect().top <= (edge === 'fold' ? window.innerHeight : 72)));
+      const y = edge === 'fold' ? window.innerHeight : 72;
+      // Inner pages replay the dark film partway down; the chrome turns dark over it.
+      const dark = document.getElementById('film')?.getBoundingClientRect();
+      const overFilm = Boolean(dark && dark.top < y && dark.bottom > y);
+      setPast(Boolean(node && node.getBoundingClientRect().top <= y) && !overFilm);
     };
     check();
     window.addEventListener('scroll', check, { passive: true });
