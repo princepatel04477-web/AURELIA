@@ -187,7 +187,7 @@ function FilmTrack({ reducedMotion, lite, embedded }: { reducedMotion: boolean; 
       trigger.kill();
       film.setActive(true);
     };
-  }, [reducedMotion, lite]);
+  }, [reducedMotion, lite, embedded]);
 
   // Mid-page: wake the stage only while the film is on screen, and re-measure when
   // the content above it changes height (filters, images).
