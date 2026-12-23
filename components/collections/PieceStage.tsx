@@ -39,7 +39,7 @@ export function PieceStage({ slug, name, image, alt }: PieceStageProps) {
     return (
       <div
         aria-hidden
-        className="aspect-[4/5] w-full rounded-xs border border-line/40 bg-surface"
+        className="aspect-[4/5] w-full rounded-2xl bg-surface"
         data-piece-stage="checking"
       />
     );
@@ -96,10 +96,10 @@ export function PieceStage({ slug, name, image, alt }: PieceStageProps) {
         rotateAmplitude={10}
         scaleOnHover={1.04}
         showTooltip={false}
-        radius={2}
-        glare={0.18}
+        radius={16}
+        glare={0.08}
         glareColor="#EBD8A6"
-        shadow={0.5}
+        shadow={0.15}
         parallax={18}
         axis="both"
         intro

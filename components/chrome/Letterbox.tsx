@@ -1,5 +1,8 @@
 'use client';
 
+import { usePastHero } from '@/lib/usePastHero';
+
+
 /**
  * Cinematic chrome.
  *
@@ -8,6 +11,9 @@
  * second wordmark) behind it.
  */
 export function Letterbox() {
+  const past = usePastHero('fold');
+  if (past) return null;
+
   return (
     <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 z-[60]">
       <div

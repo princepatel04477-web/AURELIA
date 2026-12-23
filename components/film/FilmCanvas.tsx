@@ -8,24 +8,37 @@ import { film } from './filmStore';
 
 type FilmCanvasProps = {
   isMobile: boolean;
+  isLite?: boolean;
   reducedMotion: boolean;
 };
 
-/** Pixel-ratio range: phones start sharp and only step down if the frame rate does. */
-const DPR_RANGE = { mobile: [1.5, 2] as const, desktop: [1.5, 2] as const };
+/** Pixel-ratio ranges: responsive and capped to prevent GPU thrashing on budget hardware */
+const DPR_RANGE = {
+  lite: [1, 1.25] as const,
+  desktop: [1, 1.5] as const,
+};
 
 /**
  * The fixed stage behind the film. It sleeps (frameloop "never") whenever the
  * film section is off screen, so the rest of the page costs nothing.
  *
- * Resolution is adaptive rather than fixed low: a frame-rate monitor raises or
- * lowers the pixel ratio within the device's range, so a fast phone renders at
- * retina sharpness and a slow one trades a little sharpness for smoothness.
+ * Adaptive resolution: low-end machines and phones operate with a lean DPR range [1, 1.25].
+ * High-end desktops run at [1, 1.5]. If frame drops occur, PerformanceMonitor steps down DPR.
  */
-export default function FilmCanvas({ isMobile, reducedMotion }: FilmCanvasProps) {
+export default function FilmCanvas({ isMobile, isLite = false, reducedMotion }: FilmCanvasProps) {
   const [active, setActive] = useState(film.get().active);
-  const [lo, hi] = isMobile ? DPR_RANGE.mobile : DPR_RANGE.desktop;
-  const [dpr, setDpr] = useState<number>(isMobile ? 1.75 : 2);
+  const [degraded, setDegraded] = useState(false);
+
+  const useLite = isMobile || isLite || degraded;
+  const [lo, hi] = useLite ? DPR_RANGE.lite : DPR_RANGE.desktop;
+
+  const [dpr, setDpr] = useState<number>(() => {
+    if (useLite) return 1.0;
+    if (typeof window !== 'undefined') {
+      return Math.min(window.devicePixelRatio || 1, 1.5);
+    }
+    return 1.25;
+  });
 
   useEffect(() => film.subscribe(() => setActive(film.get().active)), []);
 
@@ -47,12 +60,22 @@ export default function FilmCanvas({ isMobile, reducedMotion }: FilmCanvasProps)
         gl={{ antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }}
       >
         <PerformanceMonitor
-          flipflops={4}
-          onChange={({ factor }) => setDpr(Math.round((lo + (hi - lo) * factor) * 20) / 20)}
-          onFallback={() => setDpr(lo)}
+          flipflops={3}
+          onDecline={() => {
+            setDegraded(true);
+            setDpr(lo);
+          }}
+          onFallback={() => {
+            setDegraded(true);
+            setDpr(lo);
+          }}
+          onChange={({ factor }) => {
+            if (factor < 0.6) setDegraded(true);
+            setDpr(Math.round((lo + (hi - lo) * factor) * 20) / 20);
+          }}
         >
           <Suspense fallback={null}>
-            <FilmScene isMobile={isMobile} reducedMotion={reducedMotion} />
+            <FilmScene isMobile={isMobile} isLite={useLite} reducedMotion={reducedMotion} />
           </Suspense>
         </PerformanceMonitor>
       </Canvas>

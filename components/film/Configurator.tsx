@@ -78,13 +78,14 @@ export default function Configurator() {
 
       <div className="frame relative grid items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="relative z-10 order-2 lg:order-1">
-          <p className="label text-gold">VI — Make it yours</p>
+          <p className="label text-gold">Make it yours</p>
           <h2 id="configure-title" className="mt-5 font-display text-[clamp(2.6rem,5vw,4.8rem)] font-[300] leading-[0.98] text-ivory">
-            The Aurelia Halo, <em className="text-gold-bright">in your metal.</em>
+            The Conception Halo, <em className="text-gold-bright">in your metal.</em>
           </h2>
           <p className="mt-6 max-w-md text-[0.95rem] leading-[1.8] text-ivory/70">
-            A 2.04 ct oval centre stone in a halo of thirty-two brilliants. Drag the ring to turn it. Every
-            combination is cast to order at the Surat bench.
+            A 2.04 ct emerald-cut centre stone in a diamond halo, on a twisted pavé band.{' '}
+            {'Drag the ring to turn it. '}
+            Every combination is cast to order at the Surat bench.
           </p>
 
           <fieldset className="mt-10">
@@ -138,24 +139,36 @@ export default function Configurator() {
           </div>
         </div>
 
-        <div className="relative order-1 aspect-square w-full lg:order-2 lg:aspect-[7/6]">
+        <div className="theme-plum relative order-1 aspect-square w-full overflow-hidden rounded-3xl !bg-[#14110d] lg:order-2 lg:aspect-[7/6]">
           {canRender && inView ? (
-            <SafeWebGLBoundary fallback={<StillRing />}>
+            <SafeWebGLBoundary fallback={<StillRing metal={metal} />}>
               <div className={`absolute inset-0 cursor-grab transition-opacity duration-1000 active:cursor-grabbing ${ready ? 'opacity-100' : 'opacity-0'}`}>
-                <ConfiguratorScene metal={metal} finish={finish} isMobile={tier.isMobile} onReady={onReady} />
+                <ConfiguratorScene metal={metal} finish={finish} isMobile={tier.isLite} onReady={onReady} />
               </div>
             </SafeWebGLBoundary>
+          ) : (
+            <StillRing metal={metal} />
+          )}
+          {canRender ? (
+            <p className="label pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-ivory/40">Drag to turn</p>
           ) : null}
-          {webgl.ready && !webgl.supported ? <StillRing /> : null}
-          <p className="label pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-ivory/40">Drag to turn</p>
         </div>
       </div>
     </section>
   );
 }
 
-function StillRing() {
+function StillRing({ metal = 'yellow' }: { metal?: MetalKey }) {
   return (
-    <Image src="/jewelry/featured-1.webp" alt="The Aurelia Halo ring" fill sizes="(min-width:1024px) 58vw, 100vw" className="object-contain" />
+    <div className="relative h-full w-full">
+      <Image
+        key={metal}
+        src={`/shop/halo-${metal}-angle.jpg`}
+        alt={`The Conception Halo ring in ${METALS[metal]?.label || 'gold'}`}
+        fill
+        sizes="(min-width:1024px) 58vw, 100vw"
+        className="object-cover transition-opacity duration-500 ease-out"
+      />
+    </div>
   );
 }

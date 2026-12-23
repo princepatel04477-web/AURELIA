@@ -65,6 +65,17 @@ export const JEWELRY = {
   featured4: '/jewelry/featured-4.webp',
 } as const;
 
+/** Line drawings for pieces that have no photograph yet. */
+export const DRAWINGS = {
+  eternity: '/shop/art-eternity.svg',
+  signet: '/shop/art-signet.svg',
+  hoops: '/shop/art-hoops.svg',
+  drops: '/shop/art-drops.svg',
+  pendant: '/shop/art-pendant.svg',
+  bracelet: '/shop/art-bracelet.svg',
+  choker: '/shop/art-choker.svg',
+} as const;
+
 /** The 3D object. Same rule: no literal paths inside components. */
 export const MODELS = {
   ring: '/models/ring.glb',

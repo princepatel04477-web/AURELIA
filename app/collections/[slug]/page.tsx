@@ -2,7 +2,6 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ChapterCard } from '@/components/chrome/ChapterCard';
 import { PiecePrice } from '@/components/collections/PiecePrice';
 import { PieceStage } from '@/components/collections/PieceStage';
 import { CINEMATIC } from '@/lib/assets';
@@ -11,6 +10,7 @@ import {
   COLLECTION_PIECES,
   formatINR,
   getPieceBySlug,
+  isDrawing,
   type CollectionPiece,
 } from '@/lib/collections';
 
@@ -35,17 +35,17 @@ export async function generateMetadata({ params }: PiecePageProps): Promise<Meta
     description: piece.description,
     alternates: { canonical: `/collections/${piece.slug}` },
     openGraph: {
-      title: `${piece.name} — AURELIA`,
+      title: `${piece.name} — Conception`,
       description: `${piece.stone} in ${piece.metal}. ${formatINR(piece.priceINR)}.`,
       url: `/collections/${piece.slug}`,
       type: 'website',
       images: [
-        { url: CINEMATIC.ogImage, width: 1200, height: 630, alt: `${piece.name} — AURELIA` },
+        { url: CINEMATIC.ogImage, width: 1200, height: 630, alt: `${piece.name} — Conception` },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${piece.name} — AURELIA`,
+      title: `${piece.name} — Conception`,
       description: `${piece.stone} in ${piece.metal}.`,
       images: [CINEMATIC.ogImage],
     },
@@ -73,17 +73,9 @@ export default async function PiecePage({ params }: PiecePageProps) {
   const related = relatedTo(piece);
 
   return (
-    <article className="relative min-h-dvh bg-bg">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(60% 44% at 50% 0%, rgba(201,169,97,0.10), transparent 70%)',
-        }}
-      />
-
-      <div className="frame relative z-10 pb-[calc(var(--letterbox)+3rem)] pt-[calc(var(--letterbox)+4.5rem)]">
+    // `after-film` tells the header and letterbox that this page is light.
+    <article id="after-film" className="theme-light relative min-h-dvh">
+      <div className="frame pb-20 pt-28">
         {/* Breadcrumbs. */}
         <nav aria-label="Breadcrumb" className="mb-10">
           <ol className="label flex flex-wrap items-center gap-3 text-muted">
@@ -92,7 +84,7 @@ export default async function PiecePage({ params }: PiecePageProps) {
                 href="/"
                 className="inline-flex min-h-11 items-center transition-colors duration-[900ms] ease-out-expo hover:text-gold-bright"
               >
-                AURELIA
+                Conception
               </Link>
             </li>
             <li aria-hidden>/</li>
@@ -111,21 +103,22 @@ export default async function PiecePage({ params }: PiecePageProps) {
           </ol>
         </nav>
 
-        <ChapterCard numeral="V" title={piece.category} meta={piece.metal} />
-
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="mt-4 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* The piece: a model when one is delivered, the still when not. */}
           <div className="lg:col-span-7">
             <PieceStage
               slug={piece.slug}
               name={piece.name}
               image={piece.image}
-              alt={`${piece.name} — ${piece.stone} in ${piece.metal}.`}
+              alt={`${isDrawing(piece) ? 'Drawing of ' : ''}${piece.name} — ${piece.stone} in ${piece.metal}.`}
             />
+            {isDrawing(piece) ? (
+              <p className="mt-3 text-center text-[0.8rem] text-muted">A drawing. Each one is made to order.</p>
+            ) : null}
           </div>
 
           <div className="flex flex-col justify-center lg:col-span-5">
-            <h1 className="display text-[clamp(2rem,4vw,3.4rem)] leading-tight text-ivory">
+            <h1 className="shop-title">
               {piece.name}
             </h1>
 
@@ -133,7 +126,7 @@ export default async function PiecePage({ params }: PiecePageProps) {
               {piece.description}
             </p>
 
-            <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line/40 pt-6">
+            <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-6">
               <div>
                 <dt className="label text-muted">Metal</dt>
                 <dd className="mt-2 text-body text-ivory/80">{piece.metal}</dd>
@@ -151,13 +144,13 @@ export default async function PiecePage({ params }: PiecePageProps) {
               <div>
                 <dt className="label text-muted">Reference</dt>
                 <dd className="mt-2 text-body tabular-nums text-ivory/80">
-                  AU-{piece.slug.slice(0, 3).toUpperCase()}-{String(piece.priceINR).slice(0, 3)}
+                  CN-{piece.slug.slice(0, 3).toUpperCase()}-{String(piece.priceINR).slice(0, 3)}
                 </dd>
               </div>
             </dl>
 
             {/* Price, counted up. */}
-            <div className="mt-10 border-t border-line/40 pt-6">
+            <div className="mt-10 border-t border-line pt-6">
               <span className="label text-muted">Price</span>
               <p className="mt-3 display text-[clamp(1.8rem,3.4vw,2.6rem)] tabular-nums text-gold-bright">
                 <PiecePrice value={piece.priceINR} />
@@ -166,14 +159,8 @@ export default async function PiecePage({ params }: PiecePageProps) {
             </div>
 
             <div className="mt-8 flex flex-col gap-4">
-              <Link
-                href={`/bespoke?piece=${piece.slug}`}
-                className="label inline-flex min-h-[3.25rem] items-center justify-between gap-6 border border-gold/45 px-8 text-ivory transition-colors duration-[900ms] ease-out-expo hover:border-gold hover:text-gold-bright"
-              >
+              <Link href={`/bespoke?piece=${piece.slug}`} className="btn-solid">
                 Request This Piece
-                <span aria-hidden className="text-gold">
-                  →
-                </span>
               </Link>
 
               <Link
@@ -188,7 +175,7 @@ export default async function PiecePage({ params }: PiecePageProps) {
         </div>
 
         {/* Related. */}
-        <section aria-labelledby="related-title" className="mt-24 border-t border-line/30 pt-10">
+        <section aria-labelledby="related-title" className="mt-24 border-t border-line pt-10">
           <div className="flex items-baseline justify-between gap-6">
             <h2 id="related-title" className="label text-gold">
               Also on the bench
@@ -205,10 +192,10 @@ export default async function PiecePage({ params }: PiecePageProps) {
             {related.map((entry) => (
               <li key={entry.slug}>
                 <Link href={`/collections/${entry.slug}`} className="group block">
-                  <div className="relative aspect-[4/5] w-full overflow-hidden border border-line/40 bg-surface/50 transition-all duration-500 group-hover:border-gold/60">
+                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-surface">
                     <Image
                       src={entry.image}
-                      alt={`${entry.name} — ${entry.stone} in ${entry.metal}.`}
+                      alt={`${isDrawing(entry) ? 'Drawing of ' : ''}${entry.name}`}
                       fill
                       sizes="(max-width: 640px) 100vw, 33vw"
                       className="object-cover object-center transition-transform duration-700 group-hover:scale-105"

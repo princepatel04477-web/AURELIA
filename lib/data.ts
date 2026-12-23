@@ -27,7 +27,7 @@ export type Piece = {
 export const COLLECTION: Piece[] = [
   {
     id: 'aurelia-solitaire',
-    name: 'The Aurelia Solitaire',
+    name: 'The Conception Solitaire',
     line: 'Signature',
     detail: '1.42 ct brilliant, D colour, set in 18k yellow gold.',
     price: 640000,

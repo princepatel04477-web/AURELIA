@@ -1,4 +1,4 @@
-import { JEWELRY } from '@/lib/assets';
+import { DRAWINGS, JEWELRY } from '@/lib/assets';
 
 /**
  * THE COLLECTION — eight pieces.
@@ -35,11 +35,14 @@ export type CollectionPiece = {
   description: string;
 };
 
+/** True when the picture is a drawing, so the page can say so. */
+export const isDrawing = (piece: CollectionPiece) => piece.image.endsWith('.svg');
+
 export const COLLECTION_PIECES: CollectionPiece[] = [
   {
     id: 'aurelia-solitaire',
     slug: 'aurelia-solitaire',
-    name: 'The Aurelia Solitaire',
+    name: 'The Conception Solitaire',
     category: 'Rings',
     metal: '18k yellow gold',
     stone: 'Brilliant-cut diamond',
@@ -58,7 +61,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'Baguette diamonds',
     caratWeight: 2.1,
     priceINR: 215000,
-    image: JEWELRY.eternity,
+    image: DRAWINGS.eternity,
     description:
       'Twenty-two baguettes set edge to edge, each one matched by hand for depth. No beginning, no clasp, no interruption in the line.',
   },
@@ -71,7 +74,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'Hand engraving',
     caratWeight: 0,
     priceINR: 145000,
-    image: JEWELRY.signet,
+    image: DRAWINGS.signet,
     description:
       'Cut at the bench over three weeks, from wax to polish. The engraving is drawn by the maker, not the machine, so no two faces match.',
   },
@@ -84,7 +87,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'Colombian emerald, diamond halo',
     caratWeight: 3.6,
     priceINR: 890000,
-    image: JEWELRY.emeraldDrop,
+    image: DRAWINGS.drops,
     description:
       'A matched pair of emeralds, chosen for tone rather than size, ringed in brilliants and hung from a fine articulated hook.',
   },
@@ -97,7 +100,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'None — gold only',
     caratWeight: 0,
     priceINR: 96000,
-    image: JEWELRY.goldHoops,
+    image: DRAWINGS.hoops,
     description:
       'Hammered from a single gold rod, then weighted so they hang like a drawn line. The only piece in the house with no stone at all.',
   },
@@ -110,7 +113,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'Pear-cut diamond',
     caratWeight: 1.05,
     priceINR: 325000,
-    image: JEWELRY.pearPendant,
+    image: DRAWINGS.pendant,
     description:
       'A pear cut set north to south on a chain fine enough to disappear at the collarbone. The bail is hand-filed so the stone never tips.',
   },
@@ -123,7 +126,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'Brilliant-cut diamonds',
     caratWeight: 4.25,
     priceINR: 1250000,
-    image: JEWELRY.tennisBracelet,
+    image: DRAWINGS.bracelet,
     description:
       'Forty stones in a continuous line, each link tested by hand for movement. The clasp is hidden so the line never breaks.',
   },
@@ -136,7 +139,7 @@ export const COLLECTION_PIECES: CollectionPiece[] = [
     stone: 'Uncut polki diamonds',
     caratWeight: 12.8,
     priceINR: 1875000,
-    image: JEWELRY.polkiChoker,
+    image: DRAWINGS.choker,
     description:
       'Cut in the old way, at Surat, with the natural face of the stone left intact. Set in kundan gold and finished with a woven thread back.',
   },

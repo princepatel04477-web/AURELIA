@@ -8,8 +8,8 @@ import { animate } from 'animejs';
 const SplitText = dynamic(() => import('@/components/reactbits/SplitText/SplitText'), {
   ssr: false,
   loading: () => (
-    <h1 className="hero-wordmark font-display font-[300] text-[clamp(4rem,14vw,13rem)] leading-[0.88] tracking-[0.02em] uppercase">
-      AURELIA
+    <h1 className="hero-wordmark font-display font-[300] text-[clamp(2.6rem,12vw,11rem)] leading-[0.88] tracking-[0.02em] uppercase">
+      CONCEPTION
     </h1>
   ),
 });
@@ -36,7 +36,7 @@ export default function Hero() {
         <Image
           ref={imageRef}
           src="/jewelry/featured-1.webp"
-          alt="AURELIA Solitaire fine diamond ring"
+          alt="Conception solitaire fine diamond ring"
           fill
           priority
           sizes="100vw"
@@ -57,10 +57,10 @@ export default function Hero() {
       {/* Content pinned to bottom-left */}
       <div className="relative z-20 flex min-h-dvh flex-col justify-end px-[clamp(1.25rem,5vw,5rem)] pb-[clamp(2.5rem,6vh,5.5rem)]">
         <div className="max-w-6xl">
-          {/* Giant Wordmark: bottom-left, Cormorant 300, clamp(4rem,14vw,13rem), gold gradient */}
+          {/* Giant Wordmark: bottom-left, Cormorant 300, clamp(2.6rem,12vw,11rem), gold gradient */}
           <div className="flex">
             <SplitText
-              text="AURELIA"
+              text="CONCEPTION"
               tag="h1"
               splitType="chars"
               delay={40}
@@ -69,22 +69,22 @@ export default function Hero() {
               from={{ opacity: 0, y: 60 }}
               to={{ opacity: 1, y: 0 }}
               textAlign="left"
-              className="hero-wordmark font-display font-[300] text-[clamp(4rem,14vw,13rem)] leading-[0.88] tracking-[0.02em] uppercase"
+              className="hero-wordmark font-display font-[300] text-[clamp(2.6rem,12vw,11rem)] leading-[0.88] tracking-[0.02em] uppercase"
             />
           </div>
 
           {/* Below wordmark */}
           <div className="mt-8 flex flex-col gap-6 sm:mt-10 sm:flex-row sm:items-center sm:gap-10">
             <p className="label tracking-[0.32em] text-ivory/80">
-              Fine Jewellery · Surat · Since 1998
+              Concept of Diamond Jewelry · Surat
             </p>
 
             <div className="flex flex-wrap items-center gap-6">
               <a
-                href="#collection"
+                href="#shop"
                 className="label inline-flex items-center gap-3 border border-gold/70 bg-[#0A0907]/40 px-7 py-3.5 text-ivory backdrop-blur-sm transition-all duration-500 hover:border-gold hover:bg-gold/15 hover:text-gold-bright focus-visible:outline-offset-8"
               >
-                <span>Enter the Collection</span>
+                <span>See the Rings</span>
                 <span aria-hidden className="text-gold">↓</span>
               </a>
 

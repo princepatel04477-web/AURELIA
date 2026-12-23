@@ -44,6 +44,7 @@ const fragment = /* glsl */ `
 
 /** Casting sparks for THE FIRE — they only exist while that beat is on. */
 export function Sparks({ count }: { count: number }) {
+  const pointsRef = useRef<THREE.Points>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
   const dpr = useThree((s) => s.viewport.dpr);
 
@@ -79,14 +80,17 @@ export function Sparks({ count }: { count: number }) {
     const m = material.current;
     if (!m) return;
     const heat = beatWeight('fire', film.get().progress);
+    const isVisible = heat > 0.01;
+    if (pointsRef.current) pointsRef.current.visible = isVisible;
+    if (!isVisible) return;
+
     m.uniforms.uTime.value = state.clock.elapsedTime;
     m.uniforms.uPixelRatio.value = dpr;
     m.uniforms.uHeat.value = heat;
-    m.visible = heat > 0.01;
   });
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
+    <points ref={pointsRef} geometry={geometry} frustumCulled={false} visible={false}>
       <shaderMaterial
         ref={material}
         vertexShader={vertex}

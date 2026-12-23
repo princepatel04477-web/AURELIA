@@ -151,3 +151,10 @@ compares this manifest against the folder contents 1:1.
 
 A delivery is accepted only when `auditAssets().uncovered` is empty — i.e. every path the code
 requests either exists on disk or has a declared fallback in the table above.
+
+## Brand and shop images
+
+- `brand/mark.png`, `brand/wordmark.png`, `brand/lockup-text.png`, `brand/lockup.png`: the Conception logo as transparent masks, cut from `logo.jpeg`.
+- `shop/halo-{yellow,rose,white,platinum}-{angle,front,top}.jpg`, `shop/halo-yellow-side.jpg`: studio stills rendered from `models/ring.glb`.
+- `shop/art-{eternity,signet,hoops,drops,pendant,bracelet,choker}.svg`: line drawings for pieces without a photograph.
+- `shop/cut-{round,oval,cushion,emerald,princess,pear,marquise,heart}.webp`: diamond cuts, ray-traced by `scripts/render-cuts.py`.

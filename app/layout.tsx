@@ -10,19 +10,19 @@ import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL('https://aurelia.example'),
   title: {
-    default: 'AURELIA — Fine Jewellery, Surat',
-    template: '%s — AURELIA',
+    default: 'Conception — Fine Jewellery, Surat',
+    template: '%s — Conception',
   },
   description:
-    'AURELIA is a fine jewellery house in Surat, Gujarat. Diamonds cut by hand, set in gold, made to be inherited.',
-  applicationName: 'AURELIA',
-  authors: [{ name: 'AURELIA' }],
-  keywords: ['fine jewellery', 'high jewellery', 'Surat', 'diamond', 'Atelier Aurelia'],
+    'Conception is a fine jewellery house in Surat, Gujarat. Diamonds cut by hand, set in gold, made to be inherited.',
+  applicationName: 'Conception',
+  authors: [{ name: 'Conception' }],
+  keywords: ['fine jewellery', 'high jewellery', 'Surat', 'diamond', 'Conception diamond jewelry'],
   openGraph: {
-    title: 'AURELIA — Fine Jewellery, Surat',
+    title: 'Conception — Fine Jewellery, Surat',
     description: 'Diamonds cut by hand, set in gold, made to be inherited.',
     url: '/',
-    siteName: 'AURELIA',
+    siteName: 'Conception',
     type: 'website',
     locale: 'en_IN',
     images: [
@@ -30,13 +30,13 @@ export const metadata: Metadata = {
         url: '/cinematic/og-aurelia.jpg',
         width: 1200,
         height: 630,
-        alt: 'AURELIA — Fine Jewellery, Surat',
+        alt: 'Conception — Fine Jewellery, Surat',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AURELIA — Fine Jewellery, Surat',
+    title: 'Conception — Fine Jewellery, Surat',
     description: 'Diamonds cut by hand, set in gold, made to be inherited.',
     images: ['/cinematic/og-aurelia.jpg'],
   },

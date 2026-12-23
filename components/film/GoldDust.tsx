@@ -75,6 +75,7 @@ type GoldDustProps = {
  * orbit, and settle onto the surface as `film.assemble` runs 0 → 1.
  */
 export function GoldDust({ geometries, count }: GoldDustProps) {
+  const pointsRef = useRef<THREE.Points>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
   const dpr = useThree((s) => s.viewport.dpr);
 
@@ -130,15 +131,22 @@ export function GoldDust({ geometries, count }: GoldDustProps) {
     const m = material.current;
     if (!m) return;
     const assemble = film.get().assemble;
+    // Dust burns off as the metal takes over.
+    const fade = 1 - THREE.MathUtils.smoothstep(assemble, 0.86, 1);
+
+    // Sleep when completely faded out to save GPU render passes
+    const isVisible = fade > 0.002;
+    if (pointsRef.current) pointsRef.current.visible = isVisible;
+    if (!isVisible) return;
+
     m.uniforms.uTime.value = state.clock.elapsedTime;
     m.uniforms.uPixelRatio.value = dpr;
     m.uniforms.uAssemble.value = assemble;
-    // Dust burns off as the metal takes over.
-    m.uniforms.uFade.value = 1 - THREE.MathUtils.smoothstep(assemble, 0.86, 1);
+    m.uniforms.uFade.value = fade;
   });
 
   return (
-    <points geometry={geometry} frustumCulled={false}>
+    <points ref={pointsRef} geometry={geometry} frustumCulled={false}>
       <shaderMaterial
         ref={material}
         name="gold-dust"

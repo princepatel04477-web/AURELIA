@@ -90,7 +90,7 @@ function ChapterSection({ chapter, isFirst = false }: { chapter: ChapterData; is
   return (
     <section
       ref={sectionRef}
-      id={isFirst ? 'story' : undefined}
+      id={isFirst ? 'film' : undefined}
       aria-label={`Chapter ${chapter.numeral} — ${chapter.title}`}
       className="relative flex min-h-[80svh] w-full items-center overflow-hidden bg-bg lg:h-[100svh]"
     >
@@ -190,7 +190,7 @@ function InterludeSection() {
 
 export default function StoryChapters() {
   return (
-    <div className="relative">
+    <div id="story" className="relative">
       {/* Chapter II — The Stone */}
       <ChapterSection chapter={CHAPTER_STONE} isFirst />
 

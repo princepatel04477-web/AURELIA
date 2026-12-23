@@ -18,6 +18,10 @@ type StoneMaterialProps = {
 export function StoneMaterial({ envMap, lite, bounces = 3 }: StoneMaterialProps) {
   return (
     <MeshRefractionMaterial
+      // drei builds the stone's BVH only on mount, yet swaps in a new material when
+      // these settings change. Remount with it, or the new one has no geometry and
+      // the GPU refuses to draw the stones.
+      key={lite ? 'lite' : 'full'}
       envMap={envMap}
       bounces={lite ? Math.min(2, bounces) : bounces}
       ior={2.42}

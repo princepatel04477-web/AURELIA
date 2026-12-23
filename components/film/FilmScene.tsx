@@ -74,10 +74,12 @@ function sampleShots(shots: Shot[], progress: number, out: ShotSample): ShotSamp
 
 type FilmSceneProps = {
   isMobile: boolean;
+  isLite?: boolean;
   reducedMotion: boolean;
 };
 
-export function FilmScene({ isMobile, reducedMotion }: FilmSceneProps) {
+export function FilmScene({ isMobile, isLite = false, reducedMotion }: FilmSceneProps) {
+  const lite = isMobile || isLite;
   const { band, diamonds, ao, stoneY } = useRingGeometry();
   const envMap = useBakedEnvironment();
   const micro = useMemo(() => getMicroSurface(), []);
@@ -190,18 +192,18 @@ export function FilmScene({ isMobile, reducedMotion }: FilmSceneProps) {
         </mesh>
         {envMap ? (
           <mesh ref={diamondMesh} geometry={diamonds} visible={false}>
-            <StoneMaterial envMap={envMap} lite={isMobile} />
+            <StoneMaterial envMap={envMap} lite={lite} />
           </mesh>
         ) : null}
-        <GoldDust geometries={[band, diamonds]} count={isMobile ? 3200 : 11000} />
+        <GoldDust geometries={[band, diamonds]} count={lite ? 2400 : 7500} />
       </group>
 
-      <Sparks count={isMobile ? 220 : 700} />
-      {envMap ? <LooseDiamonds envMap={envMap} count={isMobile ? 7 : 11} portrait={isMobile} stoneY={stoneY} lite={isMobile} /> : null}
-      <AmbientDust count={isMobile ? 200 : 520} />
+      <Sparks count={lite ? 140 : 450} />
+      {envMap ? <LooseDiamonds envMap={envMap} count={lite ? 5 : 9} portrait={isMobile} stoneY={stoneY} lite={lite} /> : null}
+      <AmbientDust count={lite ? 120 : 320} />
 
-      <StudioEnvironment isMobile={isMobile} />
-      <Lens isMobile={isMobile} />
+      <StudioEnvironment isMobile={lite} />
+      <Lens isMobile={isMobile} isLite={lite} />
     </>
   );
 }

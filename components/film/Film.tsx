@@ -81,7 +81,7 @@ export default function Film() {
   const [crashed, setCrashed] = useState(false);
 
   if (!webgl.ready || !tier.ready) {
-    return <section aria-label="AURELIA" className="relative h-dvh bg-bg" />;
+    return <section aria-label="CONCEPTION" className="relative h-dvh bg-bg" />;
   }
 
   if (!webgl.supported || crashed) {
@@ -96,9 +96,9 @@ export default function Film() {
   return (
     <>
       <SafeWebGLBoundary fallback={<CrashReporter onCrash={() => setCrashed(true)} />}>
-        <FilmCanvas isMobile={tier.isMobile} reducedMotion={reducedMotion} />
+        <FilmCanvas isMobile={tier.isMobile} isLite={tier.isLite} reducedMotion={reducedMotion} />
       </SafeWebGLBoundary>
-      <FilmTrack reducedMotion={reducedMotion} lite={tier.isMobile} />
+      <FilmTrack reducedMotion={reducedMotion} lite={tier.isLite} />
       <Loader />
     </>
   );
@@ -143,7 +143,7 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
         el.style.opacity = String(w);
         // `translate`, not `transform`: it composes with the card's own centring class.
         el.style.translate = `0 ${(1 - w) * 36}px`;
-        // A per-frame CSS blur over a live WebGL canvas is a phone-killer; desktop only.
+        // A per-frame CSS blur over a live WebGL canvas is a performance-killer on low-end machines; only on high-end desktop.
         if (!lite) el.style.filter = `blur(${(1 - w) * 8}px)`;
         el.style.visibility = w > 0.002 ? 'visible' : 'hidden';
       });
@@ -222,23 +222,23 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
   }, [reducedMotion]);
 
   return (
-    <section ref={track} id="film" aria-label="The making of an Aurelia ring" className="relative z-10 h-[640vh]">
+    <section ref={track} id="film" aria-label="The making of an Conception ring" className="relative z-10 h-[640vh]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* I — Title */}
         <div ref={hero} className="pointer-events-none absolute inset-x-0 bottom-0 frame pb-[calc(var(--letterbox)+3.5rem)] opacity-0 will-change-transform">
-          <p data-line className="label mb-6 text-gold opacity-0">Fine Jewellery · Surat · Since 1998</p>
+          <p data-line className="label mb-6 text-gold opacity-0">Concept of Diamond Jewelry · Surat</p>
           <h1
-            aria-label="AURELIA"
-            className="font-display font-[300] uppercase leading-[0.82] tracking-[0.04em] text-[clamp(4.2rem,15vw,15rem)] [perspective:900px]"
+            aria-label="CONCEPTION"
+            className="font-display font-[300] uppercase leading-[0.82] tracking-[0.04em] text-[clamp(3rem,9.4vw,10rem)] [perspective:900px]"
           >
-            {'AURELIA'.split('').map((letter, i) => (
+            {'CONCEPTION'.split('').map((letter, i) => (
               <span
                 key={`${letter}-${i}`}
                 data-letter
                 aria-hidden
                 className="gold-letter inline-block opacity-0 [transform-origin:50%_100%]"
-                // One continuous gradient across seven letters, each showing its own slice.
-                style={{ backgroundSize: '700% 100%', backgroundPosition: `${(i / 6) * 100}% 50%` }}
+                // One continuous gradient across ten letters, each showing its own slice.
+                style={{ backgroundSize: '1000% 100%', backgroundPosition: `${(i / 9) * 100}% 50%` }}
               >
                 {letter}
               </span>
@@ -265,12 +265,12 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
             ref={(el) => {
               cards.current[i] = el;
             }}
-            // Phones: the card sits low, under the ring. Desktop: centred, opposite the ring.
+            // Phones & low-end: clean ground under the ring. Desktop: centred, opposite the ring.
             className={`pointer-events-none invisible absolute inset-x-4 bottom-[calc(var(--letterbox)+1rem)] opacity-0 sm:inset-x-auto sm:bottom-auto sm:top-1/2 sm:w-[min(92vw,30rem)] sm:-translate-y-1/2 ${
               card.side === 'left' ? 'sm:left-[clamp(1.25rem,6vw,7rem)]' : 'sm:right-[clamp(1.25rem,6vw,7rem)]'
             }`}
           >
-            <div className="film-card">
+            <div className={`film-card ${lite ? 'film-card-lite' : ''}`}>
               <div className="flex items-baseline gap-4">
                 <span className="font-display text-[2.6rem] italic leading-none text-gold sm:text-[clamp(3.5rem,6vw,5.5rem)]">{card.numeral}</span>
                 <span className="label text-gold-bright/80">{card.label}</span>
@@ -286,7 +286,7 @@ function FilmTrack({ reducedMotion, lite }: { reducedMotion: boolean; lite: bool
 
         {/* V — the piece, presented */}
         <div ref={finale} className="invisible absolute inset-x-0 bottom-[calc(var(--letterbox)+2.5rem)] frame flex flex-col items-center text-center opacity-0">
-          <p className="label text-gold">V — The Aurelia Halo</p>
+          <p className="label text-gold">V — The Conception Halo</p>
           <h2 className="mt-4 font-display text-[clamp(2.4rem,5vw,4.6rem)] font-[300] leading-[1] text-ivory">
             One ring. <em className="text-gold-bright">Made once.</em>
           </h2>
@@ -352,7 +352,7 @@ function Loader() {
       className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-bg transition-opacity duration-1000"
       style={{ opacity: gone ? 0 : 1 }}
     >
-      <p className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-[300] tracking-[0.5em] text-gold-bright">AURELIA</p>
+      <p className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-[300] tracking-[0.3em] text-gold-bright">CONCEPTION</p>
       <span className="mt-8 block h-px w-40 overflow-hidden bg-line">
         <span className="block h-full bg-gold transition-transform duration-500" style={{ transform: `scaleX(${progress / 100})`, transformOrigin: 'left' }} />
       </span>

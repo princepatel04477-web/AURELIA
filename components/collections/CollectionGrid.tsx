@@ -1,22 +1,16 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { animate } from 'animejs';
 import {
   CATEGORIES,
   COLLECTION_PIECES,
   formatINR,
+  isDrawing,
   type CategoryFilter,
 } from '@/lib/collections';
-
-const TiltedCard = dynamic(() => import('@/components/reactbits/TiltedCard/TiltedCard'), {
-  ssr: false,
-  loading: () => (
-    <div className="aspect-[4/5] w-full bg-[#14110D] border border-gold/20" />
-  ),
-});
 
 export interface CollectionGridProps {
   initialCategory?: CategoryFilter;
@@ -28,16 +22,7 @@ export function CollectionGrid({
   showFilters = true,
 }: CollectionGridProps) {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(initialCategory);
-  const [isMobile, setIsMobile] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mql = window.matchMedia('(max-width: 768px)');
-    const onChange = () => setIsMobile(mql.matches);
-    onChange();
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
 
   const filteredPieces =
     activeCategory === 'All'
@@ -65,7 +50,7 @@ export function CollectionGrid({
         <div
           role="tablist"
           aria-label="Filter pieces by category"
-          className="mb-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line/30 pb-4"
+          className="mb-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-b border-line pb-4"
         >
           {CATEGORIES.map((cat) => {
             const active = cat === activeCategory;
@@ -76,7 +61,7 @@ export function CollectionGrid({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleCategoryChange(cat)}
-                className="group relative inline-flex min-h-11 items-center pb-1 text-left"
+                className="group relative inline-flex min-h-11 items-center pb-1 text-left cursor-pointer"
               >
                 <span
                   className={`label transition-colors duration-300 ${
@@ -100,10 +85,10 @@ export function CollectionGrid({
       {/* Grid: 2 columns mobile, 4 columns desktop */}
       <div
         ref={gridRef}
-        className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-8"
+        className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4"
       >
         {filteredPieces.map((piece, index) => {
-          // In 'All' view, The Aurelia Solitaire spans 2 columns × 2 rows on desktop
+          // In 'All' view, The Conception Solitaire spans 2 columns × 2 rows on desktop
           const isFeaturedSpan =
             activeCategory === 'All' &&
             (piece.slug === 'aurelia-solitaire' || index === 0);
@@ -112,47 +97,28 @@ export function CollectionGrid({
             <Link
               key={piece.id}
               href={`/collections/${piece.slug}`}
-              className={`group flex flex-col justify-between overflow-hidden border border-line/40 bg-surface/60 p-4 transition-all duration-500 hover:border-gold/60 hover:bg-surface/90 sm:p-5 ${
-                isFeaturedSpan ? 'lg:col-span-2 lg:row-span-2 p-6 sm:p-8' : ''
-              }`}
+              className={`group flex flex-col ${isFeaturedSpan ? 'col-span-2 lg:row-span-2' : ''}`}
             >
-              {/* Image with TiltedCard */}
-              <div
-                className={`relative w-full overflow-hidden ${
-                  isFeaturedSpan ? 'aspect-[4/4.2]' : 'aspect-[4/5]'
+              <span
+                className={`relative block overflow-hidden rounded-2xl bg-surface ${
+                  isFeaturedSpan ? 'aspect-square lg:aspect-auto lg:flex-1' : 'aspect-[4/5]'
                 }`}
               >
-                <TiltedCard
-                  imageSrc={piece.image}
-                  altText={piece.name}
-                  captionText={piece.name}
-                  containerHeight="100%"
-                  containerWidth="100%"
-                  imageHeight="100%"
-                  imageWidth="100%"
-                  scaleOnHover={isMobile ? 1 : 1.03}
-                  rotateAmplitude={isMobile ? 0 : 6}
-                  showTooltip={false}
-                  radius={0}
+                <Image
+                  src={piece.image}
+                  alt={isDrawing(piece) ? `Drawing of ${piece.name}` : piece.name}
+                  fill
+                  sizes={isFeaturedSpan ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
+                  className="object-cover transition-transform duration-700 ease-out-expo group-hover:scale-105"
+                  loading={index < 4 ? 'eager' : 'lazy'}
                 />
-              </div>
-
-              {/* Product Metadata */}
-              <div className="mt-4 flex flex-col justify-end pt-2">
-                <h3
-                  className={`font-display font-[300] text-ivory leading-tight transition-colors duration-300 group-hover:text-gold-bright ${
-                    isFeaturedSpan ? 'text-[1.85rem] sm:text-[2.2rem]' : 'text-[1.35rem] sm:text-[1.5rem]'
-                  }`}
-                >
-                  {piece.name}
-                </h3>
-                <p className="label mt-1 text-muted">
-                  {piece.category} · {piece.metal}
-                </p>
-                <p className="label mt-2.5 text-gold-bright font-medium">
-                  {formatINR(piece.priceINR)}
-                </p>
-              </div>
+              </span>
+              <span className="mt-4 block font-display text-[1.25rem] leading-tight">{piece.name}</span>
+              <span className="mt-1 block text-[0.8rem] text-muted">
+                {piece.metal}
+                {isDrawing(piece) ? ' · Made to order' : ''}
+              </span>
+              <span className="mt-2 block text-[0.9rem] font-medium tabular-nums">{formatINR(piece.priceINR)}</span>
             </Link>
           );
         })}

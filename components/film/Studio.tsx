@@ -18,7 +18,7 @@ export function StudioEnvironment({ isMobile }: { isMobile: boolean }) {
   return (
     // No HDRI fill: a real jewellery set is black with a few hard light sources,
     // which is what gives polished gold its dark reflections and crisp white lines.
-    // High-resolution bake (once): low-res reflections were what made the gold look soft.
+    // 512 for mobile/low-end keeps memory light; 1024 for high-end desktop.
     <Environment resolution={isMobile ? 512 : 1024} frames={1} environmentIntensity={1}>
       <color attach="background" args={['#14110d']} />
       {/* Big white card behind the camera — the bright face reflection photographers bounce in. */}
@@ -47,33 +47,37 @@ export function useBakedEnvironment(): THREE.Texture | null {
   const scene = useThree((s) => s.scene);
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
   useFrame(() => {
-    if (!texture && scene.environment) setTexture(scene.environment);
+    // Follow re-bakes: a new tier changes the resolution and disposes the old map.
+    if (scene.environment !== texture) setTexture(scene.environment);
   });
   return texture;
 }
 
 /**
  * The lens. AgX tone mapping keeps gold yellow instead of the orange-plastic
- * look ACES gives it; bloom only on the diamonds' brightest glints. No depth of
- * field and no grain — the ring stays pin-sharp. Desktop uses 4x multisampling,
- * phones get SMAA.
+ * look ACES gives it; bloom only on the diamonds' brightest glints.
+ *
+ * Performance-conscious postprocessing: multisampling={0} prevents massive
+ * 4x MSAA framebuffer penalties on integrated/budget GPUs.
  */
-export function Lens({ isMobile }: { isMobile: boolean }) {
-  if (isMobile) {
+export function Lens({ isMobile, isLite }: { isMobile: boolean; isLite?: boolean }) {
+  const lite = isMobile || Boolean(isLite);
+
+  if (lite) {
     return (
       <EffectComposer multisampling={0} enableNormalPass={false}>
-        <Bloom luminanceThreshold={1.3} luminanceSmoothing={0.1} intensity={0.4} levels={4} mipmapBlur />
+        <Bloom luminanceThreshold={1.3} luminanceSmoothing={0.1} intensity={0.35} levels={3} mipmapBlur />
         <ToneMapping mode={ToneMappingMode.AGX} />
-        <SMAA />
         <Vignette offset={0.3} darkness={0.65} eskil={false} />
       </EffectComposer>
     );
   }
 
   return (
-    <EffectComposer multisampling={4} enableNormalPass={false}>
-      <Bloom luminanceThreshold={1.3} luminanceSmoothing={0.1} intensity={0.5} levels={5} mipmapBlur />
+    <EffectComposer multisampling={0} enableNormalPass={false}>
+      <Bloom luminanceThreshold={1.3} luminanceSmoothing={0.1} intensity={0.45} levels={4} mipmapBlur />
       <ToneMapping mode={ToneMappingMode.AGX} />
+      <SMAA />
       <Vignette offset={0.28} darkness={0.7} eskil={false} />
     </EffectComposer>
   );

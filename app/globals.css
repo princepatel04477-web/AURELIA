@@ -265,10 +265,17 @@
     -webkit-backdrop-filter: blur(14px) saturate(1.1);
   }
 
+  /* Low-end & mobile: near-opaque ground without costly live backdrop blur over WebGL */
+  .film-card-lite {
+    background: rgba(14, 12, 9, 0.94) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
   /* Phones: no live backdrop blur over the WebGL canvas — a near-opaque ground instead. */
   @media (max-width: 768px), (pointer: coarse) {
     .film-card {
-      background: rgba(12, 10, 8, 0.86);
+      background: rgba(12, 10, 8, 0.90);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
@@ -304,3 +311,99 @@
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------
+   AFTER THE FILM — the theme turns once the hero is over.
+   The dark tokens are re-pointed, so every component that reads them
+   follows. `--ivory` is "the ink", `--gold-bright` is "the accent".
+   ------------------------------------------------------------------ */
+.theme-light,
+.theme-plum {
+  --border: var(--line);
+  --input: var(--line);
+  background-color: var(--bg);
+  color: var(--ivory);
+}
+
+.theme-light {
+  --bg: #fdf8f2;
+  --surface: #f4e8da;
+  --gold: #8b6830;
+  --gold-bright: #4a1c28;
+  --ivory: #251217;
+  --muted: #76645f;
+  --line: rgba(74, 28, 40, 0.16);
+  --line-soft: rgba(74, 28, 40, 0.08);
+  color-scheme: light;
+}
+
+.theme-plum {
+  --bg: #2b1219;
+  --surface: #371922;
+  --gold: #d6ac7a;
+  --gold-bright: #f4ddbd;
+  --ivory: #fbf3ea;
+  --muted: #bda39f;
+  --line: rgba(244, 221, 189, 0.18);
+  --line-soft: rgba(244, 221, 189, 0.09);
+  color-scheme: dark;
+}
+
+/* The logo, cut from the supplied artwork and inked in whatever colour surrounds it. */
+.brand-mark,
+.brand-wordmark,
+.brand-lockup {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.brand-mark { aspect-ratio: 589 / 481; -webkit-mask-image: url('/brand/mark.png'); mask-image: url('/brand/mark.png'); }
+.brand-wordmark { aspect-ratio: 982 / 129; -webkit-mask-image: url('/brand/wordmark.png'); mask-image: url('/brand/wordmark.png'); }
+.brand-lockup { aspect-ratio: 982 / 720; -webkit-mask-image: url('/brand/lockup.png'); mask-image: url('/brand/lockup.png'); }
+
+.shop-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.3rem, 4.6vw, 4rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.btn-solid,
+.btn-line {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding-inline: 1.75rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background-color 0.4s, color 0.4s;
+}
+.btn-solid { background: var(--gold-bright); color: var(--bg); }
+.btn-solid:hover { background: var(--gold); }
+.btn-line { border: 1px solid var(--gold-bright); color: var(--gold-bright); }
+.btn-line:hover { background: var(--gold-bright); color: var(--bg); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(36px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Reading sizes for the light half: small tracked caps that work on black vanish on ivory. */
+.theme-light { font-weight: 400; font-variant-numeric: lining-nums; }
+.theme-light .label { font-size: 0.6875rem; font-variant-caps: normal; letter-spacing: 0.22em; }
+.theme-light #bespoke > svg { display: none; }

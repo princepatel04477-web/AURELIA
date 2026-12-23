@@ -22,9 +22,9 @@ type Props = {
 export default function ConfiguratorScene({ metal, finish, isMobile, onReady }: Props) {
   return (
     <Canvas
-      dpr={isMobile ? [1.25, 1.75] : [1, 2]}
+      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [0, 0.6, 7.4], fov: 30 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.AgXToneMapping }}
+      gl={{ antialias: !isMobile, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.AgXToneMapping }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.AgXToneMapping;
       }}

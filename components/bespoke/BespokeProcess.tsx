@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { ChapterCard } from '@/components/chrome/ChapterCard';
 
 interface ProcessStep {
   numeral: string;
@@ -46,23 +45,18 @@ const STEPS: ProcessStep[] = [
     stepNumber: '04',
     title: 'Deliver',
     meta: 'Week eight',
-    image: '/jewelry/featured-4.webp',
-    alt: 'Finished bespoke diamond masterpiece',
+    image: '/shop/halo-yellow-angle.jpg',
+    alt: 'Twisted halo diamond ring in yellow gold',
     copy: 'Struck with the maker’s stamp, the year, and the weight of its gold. Boxed in Surat, handed over by appointment.',
   },
 ];
 
 export function BespokeProcess() {
   return (
-    <section aria-labelledby="process-title" className="relative border-t border-line/40 bg-bg">
+    <section aria-labelledby="process-title" className="theme-plum relative">
       <div className="frame py-20 lg:py-28">
-        <ChapterCard numeral="VII" title="The Commission" meta="Eight weeks" />
-        <h2
-          id="process-title"
-          className="display mt-8 max-w-2xl text-[clamp(2rem,4.6vw,3.8rem)] leading-[0.98] text-ivory"
-        >
-          From a conversation
-          <span className="display-italic text-gold"> to a stamp.</span>
+        <h2 id="process-title" className="shop-title text-center">
+          From a conversation <em className="text-gold">to a stamp.</em>
         </h2>
 
         {/* 4 steps as a vertical 2-column list, no scroll pinning */}
@@ -70,10 +64,10 @@ export function BespokeProcess() {
           {STEPS.map((step) => (
             <article
               key={step.numeral}
-              className="flex flex-col border border-line/40 bg-surface/50 p-6 sm:p-8 transition-colors duration-500 hover:border-gold/50"
+              className="flex flex-col rounded-3xl bg-surface p-4 sm:p-6"
             >
               {/* Image container */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden border border-line/30 bg-[#14110D]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl">
                 <Image
                   src={step.image}
                   alt={step.alt}
@@ -81,7 +75,7 @@ export function BespokeProcess() {
                   sizes="(max-width: 768px) 100vw, 50vw"
                   className="object-cover object-center transition-transform duration-700 hover:scale-105"
                 />
-                <span className="label pointer-events-none absolute left-4 top-4 bg-bg/70 px-2.5 py-1 text-gold-bright backdrop-blur-sm border border-gold/20">
+                <span className="label pointer-events-none absolute left-4 top-4 rounded-full bg-[#2b1219] px-3 py-1 text-gold-bright">
                   {step.stepNumber}
                 </span>
               </div>

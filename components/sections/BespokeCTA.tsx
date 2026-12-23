@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { animate, createTimeline, svg as animeSvg, type JSAnimation, type Timeline } from 'animejs';
 import { setStageShot } from '@/components/three/CameraRig';
@@ -13,21 +12,6 @@ import { useReducedMotion } from '@/lib/useReducedMotion';
  * the confirmation tick are drawn, not faded: anime.js `svg.createDrawable`
  * handles every line, so the panel reads as a piece of stationery being ruled.
  */
-
-/** Same footprint as the real button: the CTA never pops in or shifts layout. */
-function ButtonGhost({ label }: { label: string }) {
-  return (
-    <span className="label inline-flex border border-gold/40 bg-surface/90 px-10 py-4 text-ivory/70">
-      {label}
-    </span>
-  );
-}
-
-const StarBorder = dynamic(() => import('@/components/reactbits/StarBorder/StarBorder'), {
-  ssr: false,
-  loading: () => <ButtonGhost label="Request a Viewing" />,
-});
-const Magnet = dynamic(() => import('@/components/reactbits/Magnet/Magnet'), { ssr: false });
 
 const INTERESTS = ['Engagement', 'Bridal', 'Bespoke', 'Gifting'] as const;
 type Interest = (typeof INTERESTS)[number];
@@ -376,7 +360,7 @@ export default function BespokeCTA({ prefill }: BespokeCTAProps) {
 
       <div className="frame relative z-10 flex min-h-[100svh] flex-col justify-center pb-[calc(var(--letterbox)+3rem)] pt-[calc(var(--letterbox)+4rem)]">
         <div className="mx-auto w-full max-w-2xl text-center">
-          <span className="label text-gold">Chapter VIII — The Commission</span>
+          <span className="label text-gold">The Commission</span>
 
           <h2
             id="bespoke-title"
@@ -452,7 +436,7 @@ export default function BespokeCTA({ prefill }: BespokeCTAProps) {
                       onBlur={() => blur('date')}
                       aria-invalid={Boolean(errors.date)}
                       aria-describedby={errors.date ? 'bespoke-date-error' : undefined}
-                      className={`${fieldClass('date')} [color-scheme:dark]`}
+                      className={`${fieldClass('date')} `}
                     />
                   </Field>
 
@@ -503,38 +487,9 @@ export default function BespokeCTA({ prefill }: BespokeCTAProps) {
                 </Field>
 
                 <div className="flex flex-col items-center gap-4">
-                  <Magnet
-                    padding={18}
-                    magnetStrength={26}
-                    maxOffset={18}
-                    tilt={6}
-                    scale={1.015}
-                    axis="both"
-                  >
-                    <StarBorder
-                      as="button"
-                      type="submit"
-                      disabled={status === 'sending'}
-                      color="#C9A961"
-                      trailColor="#EBD8A6"
-                      backgroundColor="rgba(20, 17, 13, 0.92)"
-                      textColor="#F3EEE4"
-                      borderColor="rgba(201, 169, 97, 0.4)"
-                      duration={7}
-                      thickness={1.4}
-                      radius={2}
-                      stars={3}
-                      glow={0.55}
-                      trailLength={0.5}
-                      sparkle
-                      hover="lap"
-                      clickPulse
-                      theme="dark"
-                      className="label px-10 py-4 disabled:opacity-60"
-                    >
-                      {status === 'sending' ? 'Sending' : 'Request a Viewing'}
-                    </StarBorder>
-                  </Magnet>
+                  <button type="submit" disabled={status === 'sending'} className="btn-solid disabled:opacity-60">
+                    {status === 'sending' ? 'Sending' : 'Request a Viewing'}
+                  </button>
 
                   <p className="label text-muted">
                     {status === 'sending' ? 'One moment' : 'No lists. No forwarding. One reply.'}
@@ -587,7 +542,7 @@ export default function BespokeCTA({ prefill }: BespokeCTAProps) {
         </div>
 
         <div className="mx-auto mt-16 flex w-full max-w-2xl flex-col gap-3 border-t border-line/40 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="label text-muted">Aurelia — Surat, Gujarat</p>
+          <p className="label text-muted">Conception — Surat, Gujarat</p>
           <p className="label text-muted">By appointment</p>
         </div>
       </div>
