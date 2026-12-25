@@ -82,14 +82,20 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
           ref={stage}
           className="relative order-1 h-[46svh] min-h-[18rem] w-full overflow-hidden rounded-b-3xl rounded-t-[999px] border border-line bg-[radial-gradient(70%_60%_at_50%_42%,#6a3543,#2b1219_70%,#1c0b10)] lg:order-2 lg:h-[72svh]"
         >
+          {/* A still of the piece, shown at once; the 3D model fades in over it. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/shop/hero-${item.model}.webp`}
+            alt={item.name}
+            fetchPriority="high"
+            className={`pointer-events-none absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 transition-opacity duration-700 ${ready ? 'opacity-0' : 'opacity-100'}`}
+          />
           {canRender ? (
-            <SafeWebGLBoundary fallback={<Unavailable />}>
+            <SafeWebGLBoundary fallback={null}>
               <div className={`absolute inset-0 cursor-grab transition-opacity duration-1000 active:cursor-grabbing ${ready ? 'opacity-100' : 'opacity-0'}`}>
                 <ShopHeroScene model={item.model} isMobile={tier.isLite} active={active} still={still} onReady={onReady} />
               </div>
             </SafeWebGLBoundary>
-          ) : webgl.ready && !webgl.supported ? (
-            <Unavailable />
           ) : null}
           <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[0.75rem] text-muted">Drag to turn</p>
         </div>
@@ -113,12 +119,5 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
         </ul>
       </div>
     </section>
-  );
-}
-
-function Unavailable() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/shop/halo-yellow-angle.jpg" alt="The Conception Halo ring" className="absolute inset-0 h-full w-full object-cover" />
   );
 }

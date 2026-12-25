@@ -216,18 +216,26 @@ function Hoops() {
   );
 }
 
+/** Reports after a few drawn frames, when shaders and stones are built. */
+function Ready({ onReady }: { onReady: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (frames.current < 3 && ++frames.current === 3) onReady();
+  });
+  return null;
+}
+
 function Piece({ model, lite, still, onReady }: { model: HeroModel; lite: boolean; still: boolean; onReady: () => void }) {
   const envMap = useBakedEnvironment();
   const stoneLight = useStoneLight();
   const spin = useRef<THREE.Group>(null);
-  const entrance = useRef(0);
+  const entrance = useRef(1);
+  const shown = useRef(model);
 
+  // A newly picked piece swings into place. The first one stays put, matching its still.
   useEffect(() => {
-    onReady();
-  }, [onReady]);
-
-  // A new piece swings into place.
-  useEffect(() => {
+    if (shown.current === model) return;
+    shown.current = model;
     entrance.current = 0;
   }, [model]);
 
@@ -249,6 +257,8 @@ function Piece({ model, lite, still, onReady }: { model: HeroModel; lite: boolea
           {model === 'solitaire' ? <Solitaire envMap={stoneLight} lite={lite} /> : null}
           {model === 'bracelet' ? <Bracelet envMap={stoneLight} lite={lite} /> : null}
           {model === 'hoops' ? <Hoops /> : null}
+          {/* Mounts only once the piece beside it has loaded. */}
+          <Ready onReady={onReady} />
         </group>
       </PresentationControls>
       <ContactShadows key={model} position={[0, -1.85, 0]} opacity={0.6} scale={8} blur={2.8} far={3.5} color="#000000" frames={1} />
