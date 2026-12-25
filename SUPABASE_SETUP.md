@@ -15,7 +15,7 @@ Do these once, signed in to the shop owner's Supabase account.
 4. **Turn off public sign-ups.** Authentication -> Sign In / Providers -> "Allow new users to sign up" off.
 5. **Give the site the connection.** Project Settings -> API: copy the Project URL and the public
    anon (publishable) key. Put them in `.env.local` (see `.env.example`) and in
-   Vercel -> Settings -> Environment Variables, then redeploy.
+   run `npm run deploy` to build and upload the site to Cloudflare.
 
 The owner then signs in at `/admin` to add, edit, hide or delete products.
 

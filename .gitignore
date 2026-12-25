@@ -11,3 +11,6 @@ tsconfig.tsbuildinfo
 .vercel
 /qa
 .aurelia-src.tgz
+.open-next
+.wrangler
+.dev.vars
