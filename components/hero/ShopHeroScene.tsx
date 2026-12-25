@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { getMicroSurface, METALS, type MetalKey, useLooseDiamond, useRingGeometry } from '@/components/film/useRingAsset';
 import { StudioEnvironment, useBakedEnvironment } from '@/components/film/Studio';
 import { StoneMaterial } from '@/components/film/StoneMaterial';
+import { FrameGovernor } from '@/components/three/quality';
 
 export type HeroModel = 'halo' | 'solitaire' | 'bracelet' | 'hoops';
 
@@ -17,13 +18,16 @@ type Props = {
   active: boolean;
   still: boolean;
   onReady: () => void;
+  /** 0 full, 1 lower resolution, 2 lower still with cheap stones. */
+  level: number;
+  onSlow: (fps: number) => void;
 };
 
-export default function ShopHeroScene({ model, isMobile, active, still, onReady }: Props) {
+export default function ShopHeroScene({ model, isMobile, active, still, onReady, level, onSlow }: Props) {
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+      dpr={level >= 2 ? 0.8 : level === 1 ? 1 : isMobile ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [0, 0.5, 7.6], fov: 30 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
@@ -32,7 +36,8 @@ export default function ShopHeroScene({ model, isMobile, active, still, onReady 
       }}
     >
       <Suspense fallback={null}>
-        <Piece model={model} lite={isMobile} still={still} onReady={onReady} />
+        <Piece model={model} lite={isMobile} cheap={level >= 2} still={still} onReady={onReady} />
+        <FrameGovernor onSlow={onSlow} />
         <StudioEnvironment isMobile={isMobile} />
       </Suspense>
     </Canvas>
@@ -72,7 +77,7 @@ function useStoneLight(): THREE.Texture {
   return texture;
 }
 
-type PartProps = { envMap: THREE.Texture; lite: boolean };
+type PartProps = { envMap: THREE.Texture; lite: boolean; cheap: boolean };
 
 function Metal({ metal }: { metal: MetalKey }) {
   const micro = useMemo(() => getMicroSurface(), []);
@@ -88,7 +93,7 @@ function Metal({ metal }: { metal: MetalKey }) {
 }
 
 /** The house ring: the same model the film assembles. */
-function Halo({ envMap, lite }: PartProps) {
+function Halo({ envMap, lite, cheap }: PartProps) {
   const { band, diamonds, ao } = useRingGeometry();
   return (
     <group>
@@ -96,14 +101,14 @@ function Halo({ envMap, lite }: PartProps) {
         <meshStandardMaterial color={METALS.yellow.color} metalness={1} roughness={0.2} aoMap={ao} envMapIntensity={1.4} />
       </mesh>
       <mesh geometry={diamonds}>
-        <StoneMaterial envMap={envMap} lite={lite} />
+        <StoneMaterial envMap={envMap} lite={lite} cheap={cheap} />
       </mesh>
     </group>
   );
 }
 
 /** A single brilliant held in four tapered prongs on a low, plain band. */
-function Solitaire({ envMap, lite }: PartProps) {
+function Solitaire({ envMap, lite, cheap }: PartProps) {
   const stone = useLooseDiamond();
   return (
     <group position={[0, -0.25, 0]}>
@@ -112,7 +117,7 @@ function Solitaire({ envMap, lite }: PartProps) {
         <Metal metal="yellow" />
       </mesh>
       <mesh geometry={stone} position={[0, 1.62, 0]} scale={0.95}>
-        <StoneMaterial envMap={envMap} lite={lite} />
+        <StoneMaterial envMap={envMap} lite={lite} cheap={cheap} />
       </mesh>
       <mesh position={[0, 1.34, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.24, 0.04, 16, 64]} />
@@ -142,7 +147,7 @@ const LINE_STONES = 40;
 const LINE_RADIUS = 1.6;
 
 /** Forty stones in a continuous line, each in its own white gold collet. */
-function Bracelet({ envMap, lite }: PartProps) {
+function Bracelet({ envMap, lite, cheap }: PartProps) {
   const stone = useLooseDiamond();
   const stones = useRef<THREE.InstancedMesh>(null);
   const collets = useRef<THREE.InstancedMesh>(null);
@@ -175,7 +180,7 @@ function Bracelet({ envMap, lite }: PartProps) {
         <Metal metal="white" />
       </instancedMesh>
       <instancedMesh ref={stones} args={[stone, undefined, LINE_STONES]}>
-        <StoneMaterial envMap={envMap} lite={lite} bounces={2} />
+        <StoneMaterial envMap={envMap} lite={lite} cheap={cheap} bounces={2} />
       </instancedMesh>
     </group>
   );
@@ -225,7 +230,7 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-function Piece({ model, lite, still, onReady }: { model: HeroModel; lite: boolean; still: boolean; onReady: () => void }) {
+function Piece({ model, lite, cheap, still, onReady }: { model: HeroModel; lite: boolean; cheap: boolean; still: boolean; onReady: () => void }) {
   const envMap = useBakedEnvironment();
   const stoneLight = useStoneLight();
   const spin = useRef<THREE.Group>(null);
@@ -253,9 +258,9 @@ function Piece({ model, lite, still, onReady }: { model: HeroModel; lite: boolea
     <>
       <PresentationControls global={false} cursor snap speed={1.6} rotation={[0.12, 0, 0]} polar={[-0.45, 0.55]} azimuth={[-Infinity, Infinity]}>
         <group ref={spin}>
-          {model === 'halo' ? <Halo envMap={stoneLight} lite={lite} /> : null}
-          {model === 'solitaire' ? <Solitaire envMap={stoneLight} lite={lite} /> : null}
-          {model === 'bracelet' ? <Bracelet envMap={stoneLight} lite={lite} /> : null}
+          {model === 'halo' ? <Halo envMap={stoneLight} lite={lite} cheap={cheap} /> : null}
+          {model === 'solitaire' ? <Solitaire envMap={stoneLight} lite={lite} cheap={cheap} /> : null}
+          {model === 'bracelet' ? <Bracelet envMap={stoneLight} lite={lite} cheap={cheap} /> : null}
           {model === 'hoops' ? <Hoops /> : null}
           {/* Mounts only once the piece beside it has loaded. */}
           <Ready onReady={onReady} />

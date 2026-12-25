@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { animate } from 'animejs';
 import { useViewportTier, useWebGL2Support } from '@/components/three/useViewportTier';
 import { SafeWebGLBoundary } from '@/components/three/SafeWebGLBoundary';
+import { isSoftwareGPU } from '@/components/three/quality';
 import { BrandLoader } from '@/components/chrome/BrandLoader';
 import { METALS, type MetalKey } from './useRingAsset';
 
@@ -71,7 +72,7 @@ export default function Configurator() {
   }, [price]);
 
   const onReady = useCallback(() => setReady(true), []);
-  const canRender = webgl.ready && webgl.supported && tier.ready;
+  const canRender = webgl.ready && webgl.supported && tier.ready && !isSoftwareGPU();
 
   return (
     <section ref={section} id="configure" aria-labelledby="configure-title" className="relative z-10 overflow-hidden bg-bg py-[clamp(5rem,12vh,9rem)]">

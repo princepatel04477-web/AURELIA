@@ -76,9 +76,12 @@ type FilmSceneProps = {
   isMobile: boolean;
   isLite?: boolean;
   reducedMotion: boolean;
+  cheap?: boolean;
+  /** Called once everything is built and has been drawn. */
+  onBuilt: () => void;
 };
 
-export function FilmScene({ isMobile, isLite = false, reducedMotion }: FilmSceneProps) {
+export function FilmScene({ isMobile, isLite = false, reducedMotion, cheap = false, onBuilt }: FilmSceneProps) {
   const lite = isMobile || isLite;
   const { band, diamonds, ao, stoneY } = useRingGeometry();
   const envMap = useBakedEnvironment();
@@ -87,6 +90,12 @@ export function FilmScene({ isMobile, isLite = false, reducedMotion }: FilmScene
 
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+
+  // Without the lens the renderer has to tone map by itself.
+  useEffect(() => {
+    gl.toneMapping = cheap ? THREE.AgXToneMapping : THREE.NoToneMapping;
+  }, [gl, cheap]);
 
   const ringGroup = useRef<THREE.Group>(null);
   const bandMaterial = useRef<THREE.MeshStandardMaterial>(null);
@@ -101,6 +110,37 @@ export function FilmScene({ isMobile, isLite = false, reducedMotion }: FilmScene
     scene.background = new THREE.Color('#0a0907');
   }, [scene]);
 
+  // Compile the graphics programs ahead of time, off the main thread where the
+  // browser can, instead of freezing on the first frame the film is seen.
+  useEffect(() => {
+    if (!envMap) return;
+    // The lens draws into a float buffer, which needs its own build of each program.
+    const target = cheap ? null : new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+    gl.setRenderTarget(target);
+    const built = gl.compileAsync(scene, camera);
+    gl.setRenderTarget(null);
+    let timer = 0;
+    void built.finally(() => {
+      // Draw everything once, hidden parts included, to upload shapes and textures.
+      const hidden: THREE.Object3D[] = [];
+      const culled: THREE.Object3D[] = [];
+      scene.traverse((node) => {
+        if (!node.visible) hidden.push(node);
+        if (node.frustumCulled) culled.push(node);
+        node.visible = true;
+        node.frustumCulled = false;
+      });
+      gl.setRenderTarget(target);
+      gl.render(scene, camera);
+      gl.setRenderTarget(null);
+      hidden.forEach((node) => (node.visible = false));
+      culled.forEach((node) => (node.frustumCulled = true));
+      target?.dispose();
+      timer = window.setTimeout(onBuilt, 400);
+    });
+    return () => window.clearTimeout(timer);
+  }, [envMap, cheap, gl, scene, camera, onBuilt]);
+
   // The curtain lifts once the studio has been baked into the environment.
   useEffect(() => {
     if (envMap) film.markLoaded();
@@ -111,8 +151,10 @@ export function FilmScene({ isMobile, isLite = false, reducedMotion }: FilmScene
     const dt = Math.min(delta, 1 / 20);
 
     // --- Assembly: time-based, starts the first frame we are on screen. ---
-    if (assembleStart.current === null) assembleStart.current = state.clock.elapsedTime;
-    const raw = reducedMotion ? 1 : (state.clock.elapsedTime - assembleStart.current) / ASSEMBLE_SECONDS;
+    // Waits to be on screen: the hidden warm-up frames must not use up the show.
+    if (assembleStart.current === null && f.active) assembleStart.current = state.clock.elapsedTime;
+    const since = assembleStart.current === null ? 0 : state.clock.elapsedTime - assembleStart.current;
+    const raw = reducedMotion ? 1 : since / ASSEMBLE_SECONDS;
     const assemble = Math.min(1, raw);
     film.setAssemble(assemble);
     if (assemble >= 0.92) film.markAssembled();
@@ -192,18 +234,18 @@ export function FilmScene({ isMobile, isLite = false, reducedMotion }: FilmScene
         </mesh>
         {envMap ? (
           <mesh ref={diamondMesh} geometry={diamonds} visible={false}>
-            <StoneMaterial envMap={envMap} lite={lite} />
+            <StoneMaterial envMap={envMap} lite={lite} cheap={cheap} />
           </mesh>
         ) : null}
-        <GoldDust geometries={[band, diamonds]} count={lite ? 2400 : 7500} />
+        <GoldDust geometries={[band, diamonds]} count={cheap ? 1200 : lite ? 2400 : 7500} />
       </group>
 
-      <Sparks count={lite ? 140 : 450} />
-      {envMap ? <LooseDiamonds envMap={envMap} count={lite ? 5 : 9} portrait={isMobile} stoneY={stoneY} lite={lite} /> : null}
-      <AmbientDust count={lite ? 120 : 320} />
+      <Sparks count={cheap ? 70 : lite ? 140 : 450} />
+      {envMap ? <LooseDiamonds envMap={envMap} count={cheap ? 3 : lite ? 5 : 9} portrait={isMobile} stoneY={stoneY} lite={lite} cheap={cheap} /> : null}
+      <AmbientDust count={cheap ? 60 : lite ? 120 : 320} />
 
       <StudioEnvironment isMobile={lite} />
-      <Lens isMobile={isMobile} isLite={lite} />
+      {cheap ? null : <Lens isMobile={isMobile} isLite={lite} />}
     </>
   );
 }
@@ -216,9 +258,10 @@ type LooseDiamondsProps = {
   portrait: boolean;
   stoneY: number;
   lite: boolean;
+  cheap: boolean;
 };
 
-function LooseDiamonds({ envMap, count, portrait, stoneY, lite }: LooseDiamondsProps) {
+function LooseDiamonds({ envMap, count, portrait, stoneY, lite, cheap }: LooseDiamondsProps) {
   const geometry = useLooseDiamond();
   const group = useRef<THREE.Group>(null);
 
@@ -270,7 +313,7 @@ function LooseDiamonds({ envMap, count, portrait, stoneY, lite }: LooseDiamondsP
     <group ref={group} visible={false}>
       {seeds.map((seed) => (
         <mesh key={seed.phase} geometry={geometry}>
-          <StoneMaterial envMap={envMap} lite={lite} bounces={2} />
+          <StoneMaterial envMap={envMap} lite={lite} cheap={cheap} bounces={2} />
         </mesh>
       ))}
     </group>

@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { isSoftwareGPU } from '@/components/three/quality';
 import { BrandLoader } from '@/components/chrome/BrandLoader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useViewportTier, useWebGL2Support } from '@/components/three/useViewportTier';
@@ -58,7 +59,14 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
   }, []);
 
   const onReady = useCallback(() => setReady(true), []);
-  const canRender = webgl.ready && webgl.supported && tier.ready;
+  // Quality steps down while frames are slow. Past the last step the 3D is
+  // dropped and the still of the piece stays: smooth beats spinning at 10 fps.
+  const [level, setLevel] = useState(0);
+  const onSlow = useCallback((fps: number) => setLevel((now) => (now < 2 ? now + 1 : fps < 22 ? 3 : now)), []);
+  const canRender = webgl.ready && webgl.supported && tier.ready && level < 3 && !isSoftwareGPU();
+  useEffect(() => {
+    if (level === 3) setReady(false);
+  }, [level]);
 
   return (
     <section aria-labelledby="hero-title" className="theme-plum relative z-10 overflow-hidden lining-nums">
@@ -94,16 +102,16 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
           {canRender ? (
             <SafeWebGLBoundary fallback={null}>
               <div className={`absolute inset-0 cursor-grab transition-opacity duration-1000 active:cursor-grabbing ${ready ? 'opacity-100' : 'opacity-0'}`}>
-                <ShopHeroScene model={item.model} isMobile={tier.isLite} active={active} still={still} onReady={onReady} />
+                <ShopHeroScene model={item.model} isMobile={tier.isLite} active={active} still={still} onReady={onReady} level={level} onSlow={onSlow} />
               </div>
             </SafeWebGLBoundary>
           ) : null}
           {/* The still is on show already, so the loader stays small, at the foot. */}
           {canRender && !ready ? (
             <BrandLoader name={false} className="absolute inset-x-0 bottom-4 scale-75" />
-          ) : (
+          ) : canRender ? (
             <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[0.75rem] text-muted">Drag to turn</p>
-          )}
+          ) : null}
         </div>
 
         <ul data-hero className="no-scrollbar order-3 -mx-5 flex gap-3 overflow-x-auto px-5 lg:col-span-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">

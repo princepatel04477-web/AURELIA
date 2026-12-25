@@ -84,6 +84,28 @@ export default function Film({ embedded = false }: { embedded?: boolean }) {
   const tier = useViewportTier();
   const reducedMotion = useReducedMotion();
   const [crashed, setCrashed] = useState(false);
+  const ready = webgl.ready && tier.ready;
+  // Partway down a page, the stage is built in a quiet moment after the page has
+  // settled (or sooner if the visitor heads for it), so the work of building it
+  // does not freeze the scroll on the way down.
+  const [near, setNear] = useState(!embedded);
+  useEffect(() => {
+    const node = document.getElementById('film');
+    if (near || !ready || !node) return undefined;
+    const seen = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin: '200% 0px' });
+    seen.observe(node);
+    let quiet = 0;
+    const later = window.setTimeout(() => {
+      const build = () => setNear(true);
+      if ('requestIdleCallback' in window) quiet = window.requestIdleCallback(build, { timeout: 1500 });
+      else build();
+    }, 2500);
+    return () => {
+      seen.disconnect();
+      window.clearTimeout(later);
+      if (quiet) window.cancelIdleCallback(quiet);
+    };
+  }, [near, ready]);
 
   if (!webgl.ready || !tier.ready) {
     return embedded ? null : <section aria-label="CONCEPTION" className="relative h-dvh bg-bg" />;
@@ -102,7 +124,7 @@ export default function Film({ embedded = false }: { embedded?: boolean }) {
   return (
     <>
       <SafeWebGLBoundary fallback={<CrashReporter onCrash={() => setCrashed(true)} />}>
-        <FilmCanvas isMobile={tier.isMobile} isLite={tier.isLite} reducedMotion={reducedMotion} />
+        {near ? <FilmCanvas isMobile={tier.isMobile} isLite={tier.isLite} reducedMotion={reducedMotion} /> : null}
       </SafeWebGLBoundary>
       <FilmTrack reducedMotion={reducedMotion} lite={tier.isLite} embedded={embedded} />
       {embedded ? null : <Loader />}
