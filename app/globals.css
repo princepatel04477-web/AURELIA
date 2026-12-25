@@ -57,6 +57,12 @@
     -webkit-text-size-adjust: 100%;
     scroll-behavior: auto;
     background-color: var(--bg);
+    /* No page scroll bar; wheel, touch and keys still scroll. */
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   body {
