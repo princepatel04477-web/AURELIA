@@ -20,7 +20,7 @@ const SHUT = '50vh';
 /**
  * ROUTE TRANSITION.
  *
- * Click → the letterbox bars close to the centre on a 600ms inOutQuart →
+ * Click → two maroon panels close to the centre and the logo appears on them →
  * the route swaps behind the closed frame (the Stage stays mounted; the camera
  * is told to drop its override so it lands on the new page's first shot) →
  * the bars part fully → the new page's sections stagger in from `template.tsx`.
@@ -37,6 +37,7 @@ export function PageTransition() {
 
   const topRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
   const timeline = useRef<Timeline | null>(null);
   const navigating = useRef(false);
   const handoverTimer = useRef<number | null>(null);
@@ -58,7 +59,8 @@ export function PageTransition() {
     (onClosed: () => void) => {
       const top = topRef.current;
       const bottom = bottomRef.current;
-      if (!top || !bottom) {
+      const logo = logoRef.current;
+      if (!top || !bottom || !logo) {
         onClosed();
         return;
       }
@@ -76,8 +78,9 @@ export function PageTransition() {
 
       instance
         .add([top, bottom], { height: SHUT, duration: CLOSE_MS }, 0)
-        // The curtain is at rest only once the bars are shut.
-        .add(top, { opacity: 1, duration: 1 }, 0);
+        // The logo settles in as the panels meet, and is held for a moment.
+        .add(logo, { opacity: [0, 1], scale: [0.9, 1], duration: 450 }, CLOSE_MS - 250)
+        .add(logo, { opacity: 1, duration: 250 }, CLOSE_MS + 200);
 
       timeline.current = instance;
     },
@@ -87,9 +90,11 @@ export function PageTransition() {
   const open = useCallback(() => {
     const top = topRef.current;
     const bottom = bottomRef.current;
-    if (!top || !bottom) return;
+    const logo = logoRef.current;
+    if (!top || !bottom || !logo) return;
 
-    timeline.current?.revert();
+    // Pause, not revert: the panels must start from shut.
+    timeline.current?.pause();
 
     const instance = createTimeline({
       defaults: { ease: 'outExpo' },
@@ -103,7 +108,9 @@ export function PageTransition() {
       },
     });
 
-    instance.add([top, bottom], { height: REST, duration: OPEN_MS }, 0);
+    instance
+      .add(logo, { opacity: [1, 0], duration: 250 }, 150)
+      .add([top, bottom], { height: [SHUT, REST], duration: OPEN_MS }, 300);
     timeline.current = instance;
   }, [holdLetterbox]);
 
@@ -193,7 +200,7 @@ export function PageTransition() {
   if (reducedMotion) return null;
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-[68]">
+    <div aria-hidden className="theme-plum pointer-events-none fixed inset-0 z-[68]">
       <div
         ref={topRef}
         className="absolute inset-x-0 top-0 overflow-hidden bg-bg"
@@ -207,6 +214,10 @@ export function PageTransition() {
         style={{ height: REST }}
       >
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/45 to-transparent" />
+      </div>
+      <div ref={logoRef} className="absolute inset-0 flex flex-col items-center justify-center opacity-0">
+        <span className="brand-mark w-28 text-gold-bright sm:w-36" />
+        <span className="brand-wordmark mt-7 w-56 text-ivory sm:w-72" />
       </div>
     </div>
   );
