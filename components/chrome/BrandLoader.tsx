@@ -25,18 +25,26 @@ export function BrandMark({ className = '' }: { className?: string }) {
 }
 
 /**
- * The two halves of the screen that carry the logo: the mark rides the upper
- * one, the name the lower, so they part when the screen opens.
+ * The screen in two halves, parting from the middle. Each has a gold border on
+ * its opening edge, so the page reads as being revealed between them. The logo
+ * sits on its own layer: it stays where it is and fades, while the halves move.
  */
-export function SplitHalves({ top = '', bottom = '' }: { top?: string; bottom?: string }) {
+export function SplitScreen({ top = '', bottom = '', logo = '' }: { top?: string; bottom?: string; logo?: string }) {
   return (
     <>
-      <div className={`absolute inset-x-0 top-0 flex h-1/2 items-end justify-center bg-bg pb-5 ${top}`}>
-        <BrandMark className="w-28 sm:w-36" />
-        <span className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/45 to-transparent" />
+      <div className={`absolute inset-x-0 top-0 h-1/2 border-b-2 border-gold bg-bg shadow-[0_6px_16px_rgba(0,0,0,0.18)] ${top}`}>
+        <span className="absolute inset-x-0 bottom-2 h-px bg-gold/45" />
       </div>
-      <div className={`absolute inset-x-0 bottom-0 flex h-1/2 items-start justify-center bg-bg pt-5 ${bottom}`}>
-        <span className="brand-wordmark w-56 text-ivory sm:w-72" />
+      <div className={`absolute inset-x-0 bottom-0 h-1/2 border-t-2 border-gold bg-bg shadow-[0_-6px_16px_rgba(0,0,0,0.18)] ${bottom}`}>
+        <span className="absolute inset-x-0 top-2 h-px bg-gold/45" />
+      </div>
+      <div className={`absolute inset-0 ${logo}`}>
+        <div className="absolute inset-x-0 bottom-1/2 flex justify-center pb-8">
+          <BrandMark className="w-28 sm:w-36" />
+        </div>
+        <div className="absolute inset-x-0 top-1/2 flex justify-center pt-8">
+          <span className="brand-wordmark w-56 text-ivory sm:w-72" />
+        </div>
       </div>
     </>
   );

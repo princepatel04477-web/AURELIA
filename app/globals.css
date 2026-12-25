@@ -390,9 +390,11 @@
 .btn-line:hover { background: var(--gold-bright); color: var(--bg); }
 
 /* The opening screen, script or no script. Times mirror Preloader.tsx. */
-.preloader { animation: pl-gone 0s 2.4s forwards; }
-.pl-top { animation: pl-up 0.8s cubic-bezier(0.76, 0, 0.24, 1) 1.6s forwards; }
-.pl-bottom { animation: pl-down 0.8s cubic-bezier(0.76, 0, 0.24, 1) 1.6s forwards; }
+.preloader { animation: pl-gone 0s 2.6s forwards; }
+.pl-logo { animation: pl-fade 0.35s ease 1.6s forwards; }
+.pl-top { animation: pl-up 0.9s cubic-bezier(0.76, 0, 0.24, 1) 1.6s forwards; }
+.pl-bottom { animation: pl-down 0.9s cubic-bezier(0.76, 0, 0.24, 1) 1.6s forwards; }
+@keyframes pl-fade { to { opacity: 0; } }
 @keyframes pl-gone { to { visibility: hidden; } }
 @keyframes pl-up { to { transform: translateY(-100%); } }
 @keyframes pl-down { to { transform: translateY(100%); } }

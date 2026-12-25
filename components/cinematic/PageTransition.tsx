@@ -5,13 +5,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { setStageDirection, setStageShot } from '@/components/three/CameraRig';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import { SplitHalves } from '@/components/chrome/BrandLoader';
+import { SplitScreen } from '@/components/chrome/BrandLoader';
 
 /** The halves' travel; matches COVER_MS. */
-const slide = 'transition-transform duration-[550ms] ease-[cubic-bezier(0.76,0,0.24,1)]';
+const slide = 'transition-transform duration-700 ease-[cubic-bezier(0.76,0,0.24,1)]';
 
 /** Time to cover the old page, and to hold the logo once the new one is in. */
-const COVER_MS = 600;
+const COVER_MS = 750;
 const HOLD_MS = 350;
 /** The cover never outstays this, whatever happens to the navigation. */
 const LIMIT_MS = 3000;
@@ -19,10 +19,9 @@ const LIMIT_MS = 3000;
 /**
  * ROUTE TRANSITION.
  *
- * Click → two maroon halves close over the page, the mark on the upper one and
- * the name on the lower → the route swaps behind them → they part again. The
- * logo rides the halves, so there is never a bare colour on screen. Reduced
- * motion swaps instantly.
+ * Click → two maroon halves close over the page and the logo appears → the route
+ * swaps behind them → the logo fades and they part, gold borders first, to
+ * reveal the new page. Reduced motion swaps instantly.
  */
 export function PageTransition() {
   const pathname = usePathname();
@@ -90,11 +89,15 @@ export function PageTransition() {
   return (
     <div
       aria-hidden
-      className={`page-cover theme-plum fixed inset-0 z-[68] ${
-        covered ? 'visible' : 'pointer-events-none invisible [transition:visibility_0s_linear_600ms]'
+      className={`page-cover theme-plum !bg-transparent fixed inset-0 z-[68] ${
+        covered ? 'visible' : 'pointer-events-none invisible [transition:visibility_0s_linear_800ms]'
       }`}
     >
-      <SplitHalves top={`${slide} ${covered ? 'translate-y-0' : '-translate-y-full'}`} bottom={`${slide} ${covered ? 'translate-y-0' : 'translate-y-full'}`} />
+      <SplitScreen
+        top={`${slide} ${covered ? 'translate-y-0' : '-translate-y-full'}`}
+        bottom={`${slide} ${covered ? 'translate-y-0' : 'translate-y-full'}`}
+        logo={`transition-opacity ${covered ? 'opacity-100 delay-[400ms] duration-200' : 'opacity-0 duration-300'}`}
+      />
     </div>
   );
 }

@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { SplitHalves } from '@/components/chrome/BrandLoader';
+import { SplitScreen } from '@/components/chrome/BrandLoader';
 
 /** Fired once the screen starts to open, so the page can make its entrance. */
 export const LOADED_EVENT = 'site:loaded';
 
 /** When the screen starts to split, and how long it takes. Mirrors globals.css. */
 const HOLD_MS = 1600;
-const OPEN_MS = 800;
+const OPEN_MS = 1000;
 
 /**
  * The opening of the house: the mark glints above, the name below, then the
- * screen splits and takes them with it. Shown once per full page load.
+ * logo fades and the screen parts to reveal the page. Shown once per full load.
  *
  * The motion is plain CSS on purpose: it keeps running while the 3D scene keeps
  * the main thread busy, and the screen opens even if the script never starts.
@@ -38,8 +38,8 @@ export function Preloader() {
   if (done || isAdmin) return null;
 
   return (
-    <div aria-hidden className="preloader theme-plum pointer-events-none fixed inset-0 z-[100]">
-      <SplitHalves top="pl-top" bottom="pl-bottom" />
+    <div aria-hidden className="preloader theme-plum !bg-transparent pointer-events-none fixed inset-0 z-[100]">
+      <SplitScreen top="pl-top" bottom="pl-bottom" logo="pl-logo" />
     </div>
   );
 }
