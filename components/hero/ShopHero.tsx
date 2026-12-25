@@ -66,12 +66,12 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
           <h1 id="hero-title" className="font-display text-[clamp(2.6rem,5.4vw,5.2rem)] font-[400] leading-[0.98] text-ivory">
             Diamonds cut in Surat.
           </h1>
-          <div aria-live="polite" className="mt-6 border-t border-line pt-6">
+          <div data-hero aria-live="polite" className="mt-6 border-t border-line pt-6">
             <p className="font-display text-[1.8rem] leading-tight text-gold-bright">{item.name}</p>
             <p className="mt-2 max-w-sm text-[0.95rem] text-muted">{item.detail}</p>
             <p className="mt-3 font-display text-[2rem] lining-nums tabular-nums text-ivory">{item.price}</p>
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div data-hero className="mt-6 flex flex-wrap gap-3">
             <Link href={item.href} className="btn-solid">View this piece</Link>
             <Link href="/shop" className="btn-line">Shop all</Link>
           </div>
@@ -100,7 +100,7 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
           <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[0.75rem] text-muted">Drag to turn</p>
         </div>
 
-        <ul className="no-scrollbar order-3 -mx-5 flex gap-3 overflow-x-auto px-5 lg:col-span-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
+        <ul data-hero className="no-scrollbar order-3 -mx-5 flex gap-3 overflow-x-auto px-5 lg:col-span-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
           {items.map((option, i) => (
             <li key={option.model} className="shrink-0">
               <button

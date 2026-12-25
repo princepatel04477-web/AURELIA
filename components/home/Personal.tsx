@@ -19,7 +19,7 @@ export default function Personal() {
           </h2>
         </div>
 
-        <div className="rise relative mt-12 aspect-[4/3] overflow-hidden rounded-3xl md:aspect-[21/9]">
+        <div data-wipe className="relative mt-12 aspect-[4/3] overflow-hidden rounded-3xl md:aspect-[21/9]">
           <Image src="/cinematic/atelier-hands.jpg" alt="A jeweller setting a stone at the bench" fill sizes="100vw" className="object-cover" />
         </div>
 

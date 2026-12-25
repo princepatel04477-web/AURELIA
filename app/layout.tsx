@@ -3,6 +3,8 @@ import { cormorant, inter } from './fonts';
 import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
 import { Letterbox } from '@/components/chrome/Letterbox';
 import { SiteNav } from '@/components/chrome/SiteNav';
+import { Preloader } from '@/components/chrome/Preloader';
+import { Reveals } from '@/components/chrome/Reveals';
 import { PageTransition } from '@/components/cinematic/PageTransition';
 import { Footer } from '@/components/sections/Footer';
 import './globals.css';
@@ -63,16 +65,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to content
           </a>
 
+          <Preloader />
           <Letterbox />
           <PageTransition />
           <SiteNav />
-          
 
           <main id="main" className="relative">
             {children}
           </main>
 
           <Footer />
+          <Reveals />
         </SmoothScrollProvider>
       </body>
     </html>

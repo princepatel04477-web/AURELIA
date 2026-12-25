@@ -4,7 +4,7 @@ export default function Story() {
   return (
     <section id="atelier" aria-labelledby="story-title" className="frame py-[clamp(4rem,9vw,7rem)]">
       <div className="rise grid overflow-hidden rounded-3xl bg-surface md:grid-cols-2">
-        <div className="relative min-h-[18rem] md:min-h-[30rem]">
+        <div data-wipe className="relative min-h-[18rem] overflow-hidden md:min-h-[30rem]">
           <Image src="/cinematic/chapter-fire.jpg" alt="Molten gold poured in the foundry" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" />
         </div>
         <div className="flex flex-col justify-center p-[clamp(2rem,5vw,4.5rem)]">

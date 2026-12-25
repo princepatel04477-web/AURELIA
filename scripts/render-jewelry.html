@@ -143,22 +143,6 @@ function bracelet() {
   return g;
 }
 
-/** Loose brilliants waiting to be set. */
-function loose() {
-  const g = new THREE.Group();
-  for (const [x, y, z, size, rx, ry, rz] of [
-    [0, 0.35, 0, 2.3, 0.34, 0.2, -0.1],
-    [-0.95, -0.95, 0.5, 0.9, 0.75, 0.5, 0.4],
-    [0.9, -1.05, 0.7, 0.68, 0.55, -0.3, -0.35],
-  ]) {
-    const gem = mesh(stone, ice, g);
-    gem.scale.setScalar(size); gem.position.set(x, y, z); gem.rotation.set(rx, ry, rz);
-    // Facet edges, so a stone on cream keeps its outline.
-    gem.add(new THREE.LineSegments(new THREE.EdgesGeometry(stone, 8), new THREE.LineBasicMaterial({ color: '#8d8794', transparent: true, opacity: 0.55 })));
-  }
-  return g;
-}
-
 /** Cream backdrop and a soft shadow, as on the ring tile. */
 function compose(object) {
   const scene = new THREE.Scene();
@@ -189,7 +173,7 @@ function compose(object) {
   return out;
 }
 
-for (const [name, make] of [['tile-earrings', earrings], ['tile-pendant', pendant], ['tile-bracelet', bracelet], ['tile-create', loose]]) {
+for (const [name, make] of [['tile-earrings', earrings], ['tile-pendant', pendant], ['tile-bracelet', bracelet]]) {
   const canvas = compose(make());
   canvas.style.width = '300px';
   document.body.append(canvas);

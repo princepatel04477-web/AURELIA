@@ -158,5 +158,5 @@ requests either exists on disk or has a declared fallback in the table above.
 - `shop/halo-{yellow,rose,white,platinum}-{angle,front,top}.jpg`, `shop/halo-yellow-side.jpg`: studio stills rendered from `models/ring.glb`.
 - `shop/art-{eternity,signet,hoops,drops,pendant,bracelet,choker}.svg`: line drawings for pieces without a photograph.
 - `shop/cut-{round,oval,cushion,emerald,princess,pear,marquise,heart}.webp`: diamond cuts, ray-traced by `scripts/render-cuts.py`.
-- `shop/tile-{earrings,pendant,bracelet,create}.webp`: category renders (`node scripts/render-jewelry.mjs`).
+- `shop/tile-{earrings,pendant,bracelet}.webp`: category renders (`node scripts/render-jewelry.mjs`); `tile-create.webp` is composed from the `cut-*.webp` renders.
 - `shop/hero-{halo,solitaire,bracelet,hoops}.webp`: stills of the hero scene, shown while the 3D model loads. Recapture if the scene changes.
