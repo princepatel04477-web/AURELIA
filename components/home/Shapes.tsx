@@ -52,7 +52,7 @@ export default function Shapes() {
       <div aria-live="polite" className="frame mt-6">
         <p className="font-display text-[1.8rem]">{shape.name}</p>
         <p className="mx-auto mt-2 max-w-sm text-[0.9rem] text-muted">{shape.note}</p>
-        <a href="#bespoke" className="btn-line mt-6">Ask for this cut</a>
+        <a href="/bespoke" className="btn-line mt-6">Ask for this cut</a>
       </div>
     </section>
   );

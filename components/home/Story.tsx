@@ -16,7 +16,7 @@ export default function Story() {
             Conception is a concept of diamond jewelry: every piece begins as an idea and is set, polished and signed at one bench in Surat. It leaves with the maker&rsquo;s stamp, the year, and the weight of its gold.
           </p>
           <p className="mt-8">
-            <a href="#bespoke" className="btn-line">Visit the atelier</a>
+            <a href="/contact" className="btn-line">Visit the atelier</a>
           </p>
         </div>
       </div>

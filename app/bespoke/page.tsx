@@ -4,7 +4,9 @@ import { BespokeProcess } from '@/components/bespoke/BespokeProcess';
 import Film from '@/components/film/Film';
 import BespokeCTA from '@/components/sections/BespokeCTA';
 import { CINEMATIC } from '@/lib/assets';
-import { formatINR, getPieceBySlug } from '@/lib/collections';
+import { formatINR, priceLabel } from '@/lib/collections';
+import { DIAMOND_LABEL } from '@/lib/pricing';
+import { getProducts } from '@/lib/products';
 
 export const metadata: Metadata = {
   title: 'The Commission',
@@ -27,19 +29,24 @@ export const metadata: Metadata = {
 };
 
 type BespokePageProps = {
-  searchParams: Promise<{ piece?: string }>;
+  searchParams: Promise<{ piece?: string; metal?: string; type?: string; carat?: string; size?: string }>;
 };
 
 export default async function BespokePage({ searchParams }: BespokePageProps) {
-  const { piece: slug } = await searchParams;
-  const piece = slug ? getPieceBySlug(slug) : undefined;
+  const { piece: slug, metal, type, carat, size } = await searchParams;
+  const piece = slug ? (await getProducts()).find((entry) => entry.slug === slug) : undefined;
 
-  const prefill = piece
-    ? {
-        interest: 'Bespoke',
-        message: `Regarding ${piece.name} — ${piece.stone} in ${piece.metal}, ${formatINR(piece.priceINR)}.`,
-      }
-    : undefined;
+  // The price is looked up from the catalogue, never taken from the address bar.
+  const offer = piece?.offers?.find((o) => o.metal === metal && o.type === type && String(o.carat) === carat);
+  const chosen = offer
+    ? [
+        offer.carat ? `${offer.carat} ct ${DIAMOND_LABEL[offer.type].toLowerCase()}` : '',
+        offer.metal,
+        size && piece?.sizes?.includes(size) ? `ring size ${size}` : '',
+        formatINR(offer.price),
+      ].filter(Boolean).join(', ')
+    : piece && `${piece.stone} in ${piece.metal}, ${priceLabel(piece)}`;
+  const prefill = piece ? { interest: 'Bespoke', message: `Regarding ${piece.name}: ${chosen}.` } : undefined;
 
   return (
     <>

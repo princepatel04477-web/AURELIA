@@ -28,3 +28,25 @@ export function usePastHero(edge: 'header' | 'fold' = 'header'): boolean {
 
   return past;
 }
+
+/** True while the dark film covers the bottom of the screen. */
+export function useOverFilm(): boolean {
+  const pathname = usePathname();
+  const [over, setOver] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      const film = document.getElementById('film')?.getBoundingClientRect();
+      setOver(Boolean(film && film.top < window.innerHeight && film.bottom >= window.innerHeight));
+    };
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  }, [pathname]);
+
+  return over;
+}

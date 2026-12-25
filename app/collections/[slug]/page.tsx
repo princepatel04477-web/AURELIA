@@ -2,33 +2,32 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PiecePrice } from '@/components/collections/PiecePrice';
-import { PieceStage } from '@/components/collections/PieceStage';
+import { PieceGallery } from '@/components/collections/PieceGallery';
+import { PieceOptions } from '@/components/collections/PieceOptions';
 import { CINEMATIC } from '@/lib/assets';
 import {
-  ALL_SLUGS,
-  COLLECTION_PIECES,
-  formatINR,
-  getPieceBySlug,
   isDrawing,
+  priceLabel,
   type CollectionPiece,
 } from '@/lib/collections';
+import { AVAILABILITY } from '@/lib/supabase';
+import { getProducts } from '@/lib/products';
 
 type PiecePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return ALL_SLUGS.map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getProducts()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PiecePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const piece = getPieceBySlug(slug);
+  const piece = (await getProducts()).find((entry) => entry.slug === slug);
 
   if (!piece) return { title: 'Piece not found' };
 
-  const title = `${piece.name} — ${formatINR(piece.priceINR)}`;
+  const title = `${piece.name} — ${priceLabel(piece)}`;
 
   return {
     title,
@@ -36,7 +35,7 @@ export async function generateMetadata({ params }: PiecePageProps): Promise<Meta
     alternates: { canonical: `/collections/${piece.slug}` },
     openGraph: {
       title: `${piece.name} — Conception`,
-      description: `${piece.stone} in ${piece.metal}. ${formatINR(piece.priceINR)}.`,
+      description: `${piece.stone} in ${piece.metal}. ${priceLabel(piece)}.`,
       url: `/collections/${piece.slug}`,
       type: 'website',
       images: [
@@ -53,11 +52,11 @@ export async function generateMetadata({ params }: PiecePageProps): Promise<Meta
 }
 
 /** Related pieces: the same line first, then the rest of the bench. */
-function relatedTo(piece: CollectionPiece): CollectionPiece[] {
-  const sameLine = COLLECTION_PIECES.filter(
+function relatedTo(piece: CollectionPiece, pieces: CollectionPiece[]): CollectionPiece[] {
+  const sameLine = pieces.filter(
     (entry) => entry.category === piece.category && entry.slug !== piece.slug
   );
-  const others = COLLECTION_PIECES.filter(
+  const others = pieces.filter(
     (entry) => entry.category !== piece.category && entry.slug !== piece.slug
   );
   return [...sameLine, ...others].slice(0, 3);
@@ -66,11 +65,12 @@ function relatedTo(piece: CollectionPiece): CollectionPiece[] {
 /** One piece, one price, one action. */
 export default async function PiecePage({ params }: PiecePageProps) {
   const { slug } = await params;
-  const piece = getPieceBySlug(slug);
+  const products = await getProducts();
+  const piece = products.find((entry) => entry.slug === slug);
 
   if (!piece) notFound();
 
-  const related = relatedTo(piece);
+  const related = relatedTo(piece, products);
 
   return (
     // `after-film` tells the header and letterbox that this page is light.
@@ -106,10 +106,10 @@ export default async function PiecePage({ params }: PiecePageProps) {
         <div className="mt-4 grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* The piece: a model when one is delivered, the still when not. */}
           <div className="lg:col-span-7">
-            <PieceStage
+            <PieceGallery
               slug={piece.slug}
               name={piece.name}
-              image={piece.image}
+              images={piece.images ?? [piece.image]}
               alt={`${isDrawing(piece) ? 'Drawing of ' : ''}${piece.name} — ${piece.stone} in ${piece.metal}.`}
             />
             {isDrawing(piece) ? (
@@ -126,43 +126,25 @@ export default async function PiecePage({ params }: PiecePageProps) {
               {piece.description}
             </p>
 
-            <dl className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-6">
-              <div>
-                <dt className="label text-muted">Metal</dt>
-                <dd className="mt-2 text-body text-ivory/80">{piece.metal}</dd>
-              </div>
-              <div>
-                <dt className="label text-muted">Stone</dt>
-                <dd className="mt-2 text-body text-ivory/80">{piece.stone}</dd>
-              </div>
-              <div>
-                <dt className="label text-muted">Carat</dt>
-                <dd className="mt-2 text-body tabular-nums text-ivory/80">
-                  {piece.caratWeight > 0 ? `${piece.caratWeight.toFixed(2)} ct` : '—'}
-                </dd>
-              </div>
-              <div>
-                <dt className="label text-muted">Reference</dt>
-                <dd className="mt-2 text-body tabular-nums text-ivory/80">
-                  CN-{piece.slug.slice(0, 3).toUpperCase()}-{String(piece.priceINR).slice(0, 3)}
-                </dd>
-              </div>
+            <PieceOptions piece={piece} />
+
+            <dl className="mt-8 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-6">
+              {[
+                ['Stone', piece.stone],
+                ['Clarity and colour', [piece.clarity, piece.colour].filter(Boolean).join(', ')],
+                ['Availability', piece.availability ? AVAILABILITY[piece.availability] : ''],
+                ['Reference', piece.sku || `CN-${piece.slug.slice(0, 3).toUpperCase()}`],
+              ].map(([term, detail]) =>
+                detail ? (
+                  <div key={term}>
+                    <dt className="label text-muted">{term}</dt>
+                    <dd className="mt-2 text-body text-ivory/80">{detail}</dd>
+                  </div>
+                ) : null
+              )}
             </dl>
 
-            {/* Price, counted up. */}
-            <div className="mt-10 border-t border-line pt-6">
-              <span className="label text-muted">Price</span>
-              <p className="mt-3 display text-[clamp(1.8rem,3.4vw,2.6rem)] tabular-nums text-gold-bright">
-                <PiecePrice value={piece.priceINR} />
-              </p>
-              <p className="mt-2 text-meta text-muted">Inclusive of duties within India.</p>
-            </div>
-
             <div className="mt-8 flex flex-col gap-4">
-              <Link href={`/bespoke?piece=${piece.slug}`} className="btn-solid">
-                Request This Piece
-              </Link>
-
               <Link
                 href="/collections"
                 className="label inline-flex min-h-11 items-center gap-3 text-muted transition-colors duration-[900ms] ease-out-expo hover:text-gold-bright"
@@ -206,7 +188,7 @@ export default async function PiecePage({ params }: PiecePageProps) {
                       {entry.name}
                     </span>
                     <span className="label shrink-0 text-muted tabular-nums">
-                      {formatINR(entry.priceINR)}
+                      {priceLabel(entry)}
                     </span>
                   </div>
                 </Link>

@@ -33,7 +33,7 @@ export default function Personal() {
           ))}
         </ol>
         <p className="mt-12 text-center">
-          <a href="#bespoke" className="btn-solid">Book a design consultation</a>
+          <a href="/contact" className="btn-solid">Book a design consultation</a>
         </p>
       </div>
     </section>

@@ -9,12 +9,12 @@ import { usePastHero } from '@/lib/usePastHero';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
 const ITEMS = [
-  { numeral: 'I', label: 'The House', href: '/', note: 'Surat' },
-  { numeral: 'II', label: 'The Making', href: '/#film', note: 'Stone · Fire · Hand' },
-  { numeral: 'III', label: 'The Rings', href: '/#shop', note: 'Four metals' },
-  { numeral: 'IV', label: 'Make It Yours', href: '/#configure', note: 'Metal and finish' },
-  { numeral: 'V', label: 'Create Your Own', href: '/#personal', note: 'Three steps' },
-  { numeral: 'VI', label: 'Book a Viewing', href: '/#bespoke', note: 'By appointment' },
+  { numeral: 'I', label: 'Home', href: '/', note: 'Surat' },
+  { numeral: 'II', label: 'Shop', href: '/shop', note: 'All pieces' },
+  { numeral: 'III', label: 'Collections', href: '/collections', note: 'The bench' },
+  { numeral: 'IV', label: 'Bespoke', href: '/bespoke', note: 'Made to order' },
+  { numeral: 'V', label: 'Our Story', href: '/story', note: 'The bench' },
+  { numeral: 'VI', label: 'Contact', href: '/contact', note: 'By appointment' },
 ] as const;
 
 /**
@@ -232,7 +232,7 @@ export function SiteNav() {
               : 'border-b border-transparent bg-gradient-to-b from-[#0A0907]/90 to-transparent'
         }`}
       >
-        <div className="frame grid h-16 grid-cols-[1fr_auto_1fr] items-center sm:h-[4.5rem]">
+        <div className="frame grid h-16 grid-cols-[1fr_auto_1fr] items-center sm:h-[4.5rem] lg:grid-cols-[auto_1fr_auto] lg:gap-10">
           <button
             ref={toggleRef}
             type="button"
@@ -240,7 +240,7 @@ export function SiteNav() {
             aria-expanded={open}
             aria-controls="site-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="group flex min-h-11 cursor-pointer items-center gap-3 justify-self-start outline-none"
+            className="group flex min-h-11 cursor-pointer items-center gap-3 justify-self-start outline-none lg:hidden"
           >
             <span aria-hidden className="relative flex h-[11px] w-6 flex-col justify-between">
               <span
@@ -263,15 +263,29 @@ export function SiteNav() {
             href="/"
             onClick={(e) => handleNavClick(e, '/')}
             aria-label="Conception — home"
-            className="flex items-center gap-3 justify-self-center text-ivory"
+            className="flex items-center gap-3 justify-self-center text-ivory lg:justify-self-start"
           >
             <span aria-hidden className="brand-mark w-9 sm:w-11" />
             <span aria-hidden className="brand-wordmark w-[7.5rem] sm:w-[9.5rem]" />
           </Link>
 
+          <nav aria-label="Main" className="hidden justify-center gap-8 lg:flex">
+            {ITEMS.slice(1).map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.href)}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                className="flex min-h-11 items-center border-b border-transparent text-[0.9rem] text-ivory transition-colors hover:text-gold-bright aria-[current=page]:border-gold"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
           <Link
-            href="/#bespoke"
-            onClick={(e) => handleNavClick(e, '/#bespoke')}
+            href="/contact"
+            onClick={(e) => handleNavClick(e, '/contact')}
             className="group hidden min-h-11 items-center gap-3 justify-self-end sm:inline-flex"
           >
             <span className="text-[0.6875rem] font-medium uppercase tracking-[0.28em] text-ivory transition-colors duration-300 group-hover:text-gold-bright">

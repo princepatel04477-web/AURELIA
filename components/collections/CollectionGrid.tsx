@@ -7,27 +7,30 @@ import { animate } from 'animejs';
 import {
   CATEGORIES,
   COLLECTION_PIECES,
-  formatINR,
+  priceLabel,
   isDrawing,
   type CategoryFilter,
+  type CollectionPiece,
 } from '@/lib/collections';
 
 export interface CollectionGridProps {
   initialCategory?: CategoryFilter;
   showFilters?: boolean;
+  pieces?: CollectionPiece[];
 }
 
 export function CollectionGrid({
   initialCategory = 'All',
   showFilters = true,
+  pieces = COLLECTION_PIECES,
 }: CollectionGridProps) {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>(initialCategory);
   const gridRef = useRef<HTMLDivElement>(null);
 
   const filteredPieces =
     activeCategory === 'All'
-      ? COLLECTION_PIECES
-      : COLLECTION_PIECES.filter((piece) => piece.category === activeCategory);
+      ? pieces
+      : pieces.filter((piece) => piece.category === activeCategory);
 
   const handleCategoryChange = (cat: CategoryFilter) => {
     if (cat === activeCategory) return;
@@ -88,10 +91,10 @@ export function CollectionGrid({
         className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4"
       >
         {filteredPieces.map((piece, index) => {
-          // In 'All' view, The Conception Solitaire spans 2 columns × 2 rows on desktop
+          // In 'All' view, the first product spans 2 columns × 2 rows on desktop
           const isFeaturedSpan =
             activeCategory === 'All' &&
-            (piece.slug === 'aurelia-solitaire' || index === 0);
+            index === 0;
 
           return (
             <Link
@@ -118,7 +121,7 @@ export function CollectionGrid({
                 {piece.metal}
                 {isDrawing(piece) ? ' · Made to order' : ''}
               </span>
-              <span className="mt-2 block text-[0.9rem] font-medium tabular-nums">{formatINR(piece.priceINR)}</span>
+              <span className="mt-2 block text-[0.9rem] font-medium tabular-nums">{priceLabel(piece)}</span>
             </Link>
           );
         })}

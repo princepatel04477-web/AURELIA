@@ -325,10 +325,10 @@ function FilmTrack({ reducedMotion, lite, embedded }: { reducedMotion: boolean; 
             One ring. <em className="text-gold-bright">Made once.</em>
           </h2>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
-            <a href={embedded ? '/#configure' : '#configure'} className="label inline-flex min-h-12 items-center border border-gold/60 px-8 text-gold-bright transition-colors duration-700 hover:bg-gold hover:text-bg">
+            <a href="/shop#configure" className="label inline-flex min-h-12 items-center border border-gold/60 px-8 text-gold-bright transition-colors duration-700 hover:bg-gold hover:text-bg">
               Make it yours
             </a>
-            <a href={pathname === '/collections' ? '/bespoke' : '#bespoke'} className="label inline-flex min-h-12 items-center text-ivory/80 underline decoration-gold/50 underline-offset-8 transition-colors duration-700 hover:text-gold-bright">
+            <a href={pathname === '/bespoke' ? '/contact' : '/bespoke'} className="label inline-flex min-h-12 items-center text-ivory/80 underline decoration-gold/50 underline-offset-8 transition-colors duration-700 hover:text-gold-bright">
               Book a private viewing
             </a>
           </div>

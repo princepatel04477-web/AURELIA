@@ -2,18 +2,18 @@ const COLUMNS = [
   {
     title: 'Shop',
     links: [
-      ['The Conception Halo', '/#shop'],
+      ['The Conception Halo', '/shop'],
       ['The Collection', '/collections'],
-      ['Make it yours', '/#configure'],
-      ['Create your own', '/#personal'],
+      ['Make it yours', '/shop#configure'],
+      ['Create your own', '/bespoke'],
     ],
   },
   {
     title: 'The House',
     links: [
       ['The making', '/#film'],
-      ['Our story', '/#atelier'],
-      ['Book a viewing', '/#bespoke'],
+      ['Our story', '/story'],
+      ['Book a viewing', '/contact'],
     ],
   },
 ] as const;

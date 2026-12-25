@@ -133,7 +133,7 @@ export default function Configurator() {
                 {inr.format(BASE_PRICE)}
               </span>
             </div>
-            <a href="#bespoke" className="label inline-flex min-h-12 items-center border border-gold/60 px-8 text-gold-bright transition-colors duration-700 hover:bg-gold hover:text-bg">
+            <a href="/contact" className="label inline-flex min-h-12 items-center border border-gold/60 px-8 text-gold-bright transition-colors duration-700 hover:bg-gold hover:text-bg">
               Reserve a viewing
             </a>
           </div>

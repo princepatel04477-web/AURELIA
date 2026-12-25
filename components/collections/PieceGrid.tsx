@@ -4,8 +4,7 @@ import { CollectionGrid } from './CollectionGrid';
 import type { CollectionPiece } from '@/lib/collections';
 
 export function PieceGrid({ pieces }: { pieces?: CollectionPiece[] } = {}) {
-  void pieces;
-  return <CollectionGrid showFilters={true} />;
+  return <CollectionGrid showFilters={true} pieces={pieces} />;
 }
 
 export default PieceGrid;

@@ -1,3 +1,5 @@
+import type { Offer } from '@/lib/pricing';
+import type { Availability } from '@/lib/supabase';
 import { DRAWINGS, JEWELRY } from '@/lib/assets';
 
 /**
@@ -33,6 +35,14 @@ export type CollectionPiece = {
   /** Path from `lib/assets` — never a literal. */
   image: string;
   description: string;
+  /** Set for products managed in the admin panel. */
+  offers?: Offer[];
+  images?: string[];
+  sku?: string;
+  clarity?: string;
+  colour?: string;
+  sizes?: string[];
+  availability?: Availability;
 };
 
 /** True when the picture is a drawing, so the page can say so. */
@@ -165,3 +175,10 @@ export function getPieceBySlug(slug: string): CollectionPiece | undefined {
 }
 
 export const ALL_SLUGS = COLLECTION_PIECES.map((piece) => piece.slug);
+
+/** `From ₹…` when the options differ in price. */
+export function priceLabel(piece: CollectionPiece): string {
+  if (!piece.priceINR) return 'Price on request';
+  const varies = piece.offers?.some((offer) => offer.price !== piece.priceINR);
+  return `${varies ? 'From ' : ''}${formatINR(piece.priceINR)}`;
+}

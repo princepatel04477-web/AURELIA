@@ -18,7 +18,7 @@ export default function Shop() {
       <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 text-left lg:grid-cols-4">
         {METALS.map((metal) => (
           <li key={metal.key} className="rise">
-            <a href="#configure" className="group block">
+            <a href="/shop#configure" className="group block">
               <span className="relative block aspect-square overflow-hidden rounded-2xl bg-surface">
                 <Image
                   src={`/shop/halo-${metal.key}-angle.jpg`}

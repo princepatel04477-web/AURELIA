@@ -3,11 +3,11 @@ import Image from 'next/image';
 const art = 'h-[62%] w-[62%] fill-none stroke-current [stroke-width:1.1]';
 
 const TILES = [
-  { title: 'Rings', cta: 'Explore', href: '#shop', art: null },
+  { title: 'Rings', cta: 'Explore', href: '/shop', art: null },
   {
     title: 'Earrings',
     cta: 'Made to order',
-    href: '#bespoke',
+    href: '/collections',
     art: (
       <svg viewBox="0 0 120 120" className={art} aria-hidden>
         {[34, 86].map((x) => (
@@ -23,7 +23,7 @@ const TILES = [
   {
     title: 'Pendants',
     cta: 'Made to order',
-    href: '#bespoke',
+    href: '/collections',
     art: (
       <svg viewBox="0 0 120 120" className={art} aria-hidden>
         <path d="M14 10c6 34 24 52 46 56M106 10C100 44 82 62 60 66" strokeDasharray="1 3.4" strokeLinecap="round" />
@@ -35,7 +35,7 @@ const TILES = [
   {
     title: 'Bracelets',
     cta: 'Made to order',
-    href: '#bespoke',
+    href: '/collections',
     art: (
       <svg viewBox="0 0 120 120" className={art} aria-hidden>
         {Array.from({ length: 26 }, (_, i) => {
@@ -52,7 +52,7 @@ const TILES = [
       </svg>
     ),
   },
-  { title: 'Create your own', cta: "Let's try", href: '#bespoke', art: <span aria-hidden className="brand-mark w-[64%]" /> },
+  { title: 'Create your own', cta: "Let's try", href: '/bespoke', art: <span aria-hidden className="brand-mark w-[64%]" /> },
 ];
 
 export default function Categories() {

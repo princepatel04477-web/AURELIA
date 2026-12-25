@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Film from '@/components/film/Film';
-import Configurator from '@/components/film/Configurator';
+import ShopHero from '@/components/hero/ShopHero';
 import Categories from '@/components/home/Categories';
 import Shop from '@/components/home/Shop';
 import Shapes from '@/components/home/Shapes';
 import Personal from '@/components/home/Personal';
 import Story from '@/components/home/Story';
-import Faq from '@/components/home/Faq';
+import { getProducts } from '@/lib/products';
 import BespokeCTA from '@/components/sections/BespokeCTA';
 
 export const metadata: Metadata = {
@@ -23,19 +23,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
+
   return (
     <>
-      <Film />
-      {/* The hero is over: the house turns from night to ivory. */}
-      <div id="after-film" className="theme-light relative z-10 overflow-hidden rounded-t-[2rem] shadow-[0_-30px_60px_rgba(0,0,0,0.45)]">
+      <ShopHero pieces={products} />
+      {/* `after-film` turns the header light from here down. */}
+      <div id="after-film" className="theme-light relative z-10 overflow-hidden">
         <Categories />
         <Shop />
         <Shapes />
-        <Configurator />
+      </div>
+      {/* The making of the ring, a few screens into the shop. */}
+      <Film embedded />
+      <div className="theme-light relative z-10 overflow-hidden">
         <Personal />
         <Story />
-        <Faq />
         <BespokeCTA />
       </div>
     </>
