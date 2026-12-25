@@ -5,13 +5,13 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useProgress } from '@react-three/drei';
 import { createTimeline, stagger } from 'animejs';
 import { useViewportTier, useWebGL2Support } from '@/components/three/useViewportTier';
 import { SafeWebGLBoundary } from '@/components/three/SafeWebGLBoundary';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import Hero from '@/components/sections/Hero';
 import StoryChapters from '@/components/sections/StoryChapters';
+import { BrandLoader } from '@/components/chrome/BrandLoader';
 import { beatWeight, film, type FilmBeat } from './filmStore';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -258,6 +258,7 @@ function FilmTrack({ reducedMotion, lite, embedded }: { reducedMotion: boolean; 
   return (
     <section ref={track} id="film" aria-label="The making of an Conception ring" className="relative z-10 h-[640vh]">
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+        {embedded ? <Buffering /> : null}
         {/* I — Title */}
         <div ref={hero} className="pointer-events-none absolute inset-x-0 bottom-0 frame pb-[calc(var(--letterbox)+3.5rem)] opacity-0 will-change-transform">
           <p data-line className="label mb-6 text-gold opacity-0">Concept of Diamond Jewelry · Surat</p>
@@ -353,44 +354,47 @@ function FilmTrack({ reducedMotion, lite, embedded }: { reducedMotion: boolean; 
 }
 
 /** Black frame with a live count until the ring, stones and studio are loaded. */
-function Loader() {
-  const { progress } = useProgress();
-  const [gone, setGone] = useState(false);
-  const [hidden, setHidden] = useState(false);
-
+/** True until the ring is ready, or 12s pass: nobody is held waiting for good. */
+function useFilmPending() {
+  const [pending, setPending] = useState(true);
   useEffect(() => {
     const check = () => {
-      if (film.get().loaded) setGone(true);
+      if (film.get().loaded) setPending(false);
     };
     check();
     const unsubscribe = film.subscribe(check);
-    // Never hold the visitor hostage: after 12s, open the curtain anyway.
-    const timeout = window.setTimeout(() => setGone(true), 12000);
+    const timeout = window.setTimeout(() => setPending(false), 12000);
     return () => {
       unsubscribe();
       window.clearTimeout(timeout);
     };
   }, []);
+  return pending;
+}
+
+/** Mid-page: the logo holds the stage while the ring is still on its way. */
+function Buffering() {
+  return useFilmPending() ? <BrandLoader className="theme-plum absolute inset-0" /> : null;
+}
+
+function Loader() {
+  const pending = useFilmPending();
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    if (!gone) return undefined;
+    if (pending) return undefined;
     const t = window.setTimeout(() => setHidden(true), 1100);
     return () => window.clearTimeout(t);
-  }, [gone]);
+  }, [pending]);
 
   if (hidden) return null;
 
   return (
     <div
-      aria-hidden
-      className="fixed inset-0 z-[80] flex flex-col items-center justify-center bg-bg transition-opacity duration-1000"
-      style={{ opacity: gone ? 0 : 1 }}
+      className="theme-plum fixed inset-0 z-[80] flex items-center justify-center bg-bg transition-opacity duration-1000"
+      style={{ opacity: pending ? 1 : 0 }}
     >
-      <p className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-[300] tracking-[0.3em] text-gold-bright">CONCEPTION</p>
-      <span className="mt-8 block h-px w-40 overflow-hidden bg-line">
-        <span className="block h-full bg-gold transition-transform duration-500" style={{ transform: `scaleX(${progress / 100})`, transformOrigin: 'left' }} />
-      </span>
-      <p className="label mt-5 tabular-nums text-ivory/50">{String(Math.round(progress)).padStart(3, '0')}</p>
+      <BrandLoader />
     </div>
   );
 }

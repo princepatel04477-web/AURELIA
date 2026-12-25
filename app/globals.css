@@ -389,13 +389,25 @@
 .btn-line { border: 1px solid var(--gold-bright); color: var(--gold-bright); }
 .btn-line:hover { background: var(--gold-bright); color: var(--bg); }
 
-/* The loader lifts itself if the script never runs. */
-.preloader {
-  clip-path: inset(0);
-  animation: preloader-out 0.6s 6s forwards;
+/* The opening screen, script or no script. Times mirror Preloader.tsx. */
+.preloader { animation: pl-gone 0s 2.4s forwards; }
+.pl-top { animation: pl-up 0.8s cubic-bezier(0.76, 0, 0.24, 1) 1.6s forwards; }
+.pl-bottom { animation: pl-down 0.8s cubic-bezier(0.76, 0, 0.24, 1) 1.6s forwards; }
+@keyframes pl-gone { to { visibility: hidden; } }
+@keyframes pl-up { to { transform: translateY(-100%); } }
+@keyframes pl-down { to { transform: translateY(100%); } }
+/* The animated logo, on the opening screen and wherever something is loading. */
+.bl-mark { animation: bl-breathe 2.2s ease-in-out infinite; }
+.bl-shine { animation: bl-shine 1.8s ease-in-out infinite; }
+.bl-line { animation: bl-line 1.3s ease-in-out infinite; }
+@keyframes bl-breathe { 50% { transform: scale(0.92); opacity: 0.75; } }
+@keyframes bl-shine { 0% { transform: translateX(-120%); } 70%, 100% { transform: translateX(120%); } }
+@keyframes bl-line { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
+@media (prefers-reduced-motion: reduce) {
+  .preloader { display: none; }
+  .bl-mark, .bl-shine, .bl-line { animation: none; }
+  .bl-shine { display: none; }
 }
-@keyframes preloader-out { to { opacity: 0; visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .preloader { display: none; } }
 .pl-mask {
   -webkit-mask: url('/brand/mark.png') center / contain no-repeat;
   mask: url('/brand/mark.png') center / contain no-repeat;

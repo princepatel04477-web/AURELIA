@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { animate } from 'animejs';
 import { useViewportTier, useWebGL2Support } from '@/components/three/useViewportTier';
 import { SafeWebGLBoundary } from '@/components/three/SafeWebGLBoundary';
+import { BrandLoader } from '@/components/chrome/BrandLoader';
 import { METALS, type MetalKey } from './useRingAsset';
 
 const ConfiguratorScene = dynamic(() => import('./ConfiguratorScene'), { ssr: false });
@@ -149,6 +150,7 @@ export default function Configurator() {
           ) : (
             <StillRing metal={metal} />
           )}
+          {canRender && inView && !ready ? <BrandLoader className="absolute inset-0" /> : null}
           {canRender ? (
             <p className="label pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-ivory/40">Drag to turn</p>
           ) : null}

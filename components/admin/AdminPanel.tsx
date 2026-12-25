@@ -1,5 +1,6 @@
 'use client';
 
+import { BrandLoader } from '@/components/chrome/BrandLoader';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import ProductEditor from '@/components/admin/ProductEditor';
 import RatesPanel from '@/components/admin/RatesPanel';
@@ -83,7 +84,7 @@ export default function AdminPanel() {
     );
   }
 
-  if (state === 'loading') return <p className="text-center text-muted">Loading…</p>;
+  if (state === 'loading') return <BrandLoader className="theme-plum mx-auto w-fit rounded-3xl bg-bg p-10" />;
 
   if (state === 'out') {
     const submit = async (event: FormEvent<HTMLFormElement>) => {

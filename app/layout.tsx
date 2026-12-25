@@ -65,6 +65,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Skip to content
           </a>
 
+          {['/brand/mark.png', '/brand/wordmark.png'].map((href) => (
+            <link key={href} rel="preload" as="image" href={href} crossOrigin="anonymous" />
+          ))}
           <Preloader />
           <Letterbox />
           <PageTransition />

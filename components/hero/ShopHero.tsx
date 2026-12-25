@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import { BrandLoader } from '@/components/chrome/BrandLoader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useViewportTier, useWebGL2Support } from '@/components/three/useViewportTier';
 import { SafeWebGLBoundary } from '@/components/three/SafeWebGLBoundary';
@@ -97,7 +98,12 @@ export default function ShopHero({ pieces }: { pieces: CollectionPiece[] }) {
               </div>
             </SafeWebGLBoundary>
           ) : null}
-          <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[0.75rem] text-muted">Drag to turn</p>
+          {/* The still is on show already, so the loader stays small, at the foot. */}
+          {canRender && !ready ? (
+            <BrandLoader name={false} className="absolute inset-x-0 bottom-4 scale-75" />
+          ) : (
+            <p className="pointer-events-none absolute inset-x-0 bottom-4 text-center text-[0.75rem] text-muted">Drag to turn</p>
+          )}
         </div>
 
         <ul data-hero className="no-scrollbar order-3 -mx-5 flex gap-3 overflow-x-auto px-5 lg:col-span-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
